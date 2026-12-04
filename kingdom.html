@@ -1,0 +1,2203 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Royaume de cendres et de magie</title>
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--nuit:#0c0a12;--pierre:#1b1626;--sang:#a3282c;--or:#c9a24b;--magie:#8b5fe0;--texte:#ece6d8;--vert:#5f9e6e}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(ellipse at top,#1d1530,var(--nuit) 65%);color:var(--texte);font-family:Georgia,'Times New Roman',serif;display:flex;justify-content:center;overflow-x:hidden}
+.screen{position:relative;z-index:1;display:none;flex-direction:column;align-items:center;justify-content:center;width:100%;max-width:420px;min-height:100dvh;padding:16px;text-align:center;gap:14px}
+.screen.on{display:flex}
+h1{font-size:2rem;margin:0;color:var(--or);letter-spacing:.04em;line-height:1.15}
+p{margin:0;line-height:1.5}
+input,select,button{font:inherit;color:var(--texte);background:var(--pierre);border:1px solid var(--or);border-radius:6px;padding:10px 14px}
+button{cursor:pointer}
+button:hover,button:focus-visible{background:var(--or);color:var(--nuit);outline:none}
+.big{padding:12px 28px;font-size:1.1rem}
+#head{font-size:.9rem;color:#b9b0a0}
+.gauges{display:flex;justify-content:space-between;width:100%;gap:8px}
+.gauge{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.8rem}
+.ico{font-size:1.5rem}
+.bar{width:26px;height:90px;background:#2a2335;border:1px solid #4a3f5c;border-radius:4px;position:relative;overflow:hidden}
+.fill{position:absolute;bottom:0;width:100%;height:50%;transition:height .35s}
+.gauge[data-g=magie] .fill{background:var(--magie)}
+.gauge[data-g=armee] .fill{background:var(--sang)}
+.gauge[data-g=argent] .fill{background:var(--or)}
+.gauge[data-g=citoyens] .fill{background:var(--vert)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--texte);opacity:0;transition:opacity .15s}
+.dot.on{opacity:1}.dot.big{width:10px;height:10px}
+#card{position:relative;width:min(88vw,340px);min-height:280px;background:linear-gradient(160deg,#241c33,var(--pierre));border:2px solid var(--or);border-radius:14px;padding:22px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:grab;user-select:none;touch-action:pan-y;box-shadow:0 10px 30px #000a}
+#card:active{cursor:grabbing}
+#portrait{font-size:4rem;line-height:1}
+#who{color:var(--or);font-size:1.1rem}
+#text{font-size:1.05rem;max-width:30ch}
+#lab{position:absolute;top:10px;left:0;right:0;font-size:1.1rem;color:var(--or);opacity:0;pointer-events:none}
+.choices{display:flex;gap:10px;width:min(88vw,340px)}
+.choices button{flex:1}
+.hint{font-size:.8rem;color:#8d8499}
+.bar.danger{border-color:#ff5c5c;box-shadow:0 0 8px #ff5c5c;animation:shake .35s infinite,blinkred .7s infinite alternate}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+@keyframes blinkred{from{background:#2a2335}to{background:#5a1a1f}}
+.dot{order:-1}
+.dot.big{width:12px;height:12px;background:#ffe9a8;box-shadow:0 0 10px #ffd86b;animation:pulse .6s infinite alternate}
+@keyframes pulse{from{transform:scale(.8);opacity:.7}to{transform:scale(1.25);opacity:1}}
+body{transition:background 1.2s}
+#text{white-space:pre-line}
+#glyph{position:absolute;bottom:10px;right:14px;font-size:1.4rem;color:var(--or);opacity:.18;pointer-events:none;transition:opacity .4s}
+#glyph.known{opacity:.95;text-shadow:0 0 10px var(--or)}
+#march{display:flex;align-items:center;gap:6px;width:min(92vw,360px);font-size:.9rem;margin:2px 0}
+#march .track{position:relative;flex:1;height:10px;border-radius:5px;background:#2a2335;border:1px solid #4a3f5c}
+#marchFill{height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,#5a1a1f,#c42b3a);transition:width .6s}
+#marchDemon{position:absolute;top:-10px;left:0;transform:translateX(-50%);transition:left .6s;filter:drop-shadow(0 0 6px #c42b3a)}
+#march .mk{position:absolute;top:11px;font-size:.6rem;font-style:normal;transform:translateX(-50%);opacity:.7}
+body.crit::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at center,transparent 40%,rgba(170,20,35,.6));animation:heartbeat 1.1s infinite}
+body.crit #card{animation:heartcard 1.1s infinite}
+@keyframes heartbeat{0%,60%,100%{opacity:.2}15%{opacity:.95}30%{opacity:.35}45%{opacity:.85}}
+@keyframes heartcard{0%,60%,100%{border-color:#c9a24b}15%,45%{border-color:#d4303f;box-shadow:0 0 0 4px #0c0a12,0 0 0 6px #d4303f,0 0 46px #d4303faa,inset 0 0 40px #d4303f33}}
+#card{border:3px double var(--or);background:linear-gradient(160deg,#2a2038,#17121f);will-change:transform;
+  box-shadow:0 0 0 4px #0c0a12,0 0 0 6px #8a6d2b,0 14px 40px #000c,inset 0 0 40px #c9a24b22}
+#card::before{content:'';position:absolute;inset:8px;border:1px solid #c9a24b66;border-radius:8px;pointer-events:none}
+#card::after{content:'✦';position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--nuit);padding:0 8px;color:var(--or);font-size:1.1rem;text-shadow:0 0 8px var(--or)}
+#portrait{width:104px;height:104px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid var(--or);
+  background:radial-gradient(#33284a,#120e1a);box-shadow:0 0 18px #c9a24b66,inset 0 0 14px #000;font-size:3.4rem}
+#portrait img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+#portrait{position:relative}
+#portrait.poss{filter:saturate(.35) brightness(.6);box-shadow:0 0 24px #ff3b1f,inset 0 0 16px #5a0a00;animation:ember 1.3s infinite alternate}
+#portrait.poss::after{content:'• •';position:absolute;top:36%;left:0;right:0;text-align:center;letter-spacing:16px;color:#ff4a1f;font-size:1.1rem;text-shadow:0 0 10px #ff4a1f;filter:none}
+@keyframes ember{from{box-shadow:0 0 12px #ff3b1f,inset 0 0 14px #5a0a00}to{box-shadow:0 0 36px #ff7a1f,inset 0 0 22px #7a1200}}
+#deathCause,#endTxt{font-size:1.1rem}
+#badges{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:min(94vw,400px);margin:2px 0}
+.bd{font-size:.76rem;padding:3px 9px;border-radius:999px;background:#241c33;border:1px solid #4a3f5c;white-space:nowrap;cursor:pointer;user-select:none;line-height:1.35}
+.bd.good{border-color:#8a6d2b;color:#f1d98a}.bd.warn{border-color:#c42b3a;color:#ffb3b3}
+@media(max-width:380px){.bd{font-size:.7rem;padding:2px 7px}}
+#march{position:relative}
+#frontFloat{position:absolute;left:50%;top:-20px;transform:translateX(-50%);white-space:nowrap;font-size:.8rem;opacity:0;pointer-events:none;text-shadow:0 0 8px #000;z-index:3}
+#frontFloat.up{color:#ff8a7a}#frontFloat.down{color:#ffe08a}
+#frontFloat.go{animation:floatUp 1.9s ease-out}
+@keyframes floatUp{0%{opacity:0;transform:translate(-50%,8px)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-26px)}}
+#trophy{position:fixed;top:-120px;left:50%;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:12px;width:min(92vw,370px);padding:10px 18px;border-radius:14px;overflow:hidden;
+  background:linear-gradient(135deg,#2b2112,#0f0c08);border:1px solid #c9a24b;box-shadow:0 0 0 1px #000,0 8px 30px #000c,0 0 28px #c9a24b66;
+  transition:top .55s cubic-bezier(.2,.9,.3,1.2),opacity .5s;opacity:0;pointer-events:none}
+#trophy.show{top:calc(10px + env(safe-area-inset-top,0px));opacity:1}
+#trophy .ti{font-size:2rem;filter:drop-shadow(0 0 10px #ffd86b)}
+#trophy .tn{display:block;color:#ffe08a;font-size:.95rem;letter-spacing:.03em}
+#trophy .td{display:block;color:#cdbf9a;font-size:.75rem}
+#trophy::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#ffe08a55 50%,transparent 70%);transform:translateX(-100%)}
+#trophy.show::after{animation:shine 1.4s .4s}
+@keyframes shine{to{transform:translateX(100%)}}
+#veil{position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;transition:opacity 1.4s;background:radial-gradient(ellipse at 50% 38%,rgba(120,30,160,.38),rgba(0,0,0,.9) 68%)}
+body.prologue #veil{opacity:1;animation:candles 3s infinite}
+body.prologue .screen{z-index:41}
+@keyframes candles{0%,100%{filter:brightness(1)}18%{filter:brightness(.65)}21%{filter:brightness(1.25)}55%{filter:brightness(.8)}}
+#whisper{position:fixed;left:0;right:0;top:34%;text-align:center;pointer-events:none;z-index:45;font-size:1.45rem;font-style:italic;letter-spacing:.08em;color:#c42b3a;opacity:0;text-shadow:0 0 14px #000,0 0 30px #7a1018}
+#whisper.go{animation:whis 2.4s ease-out}
+@keyframes whis{0%{opacity:0;transform:scale(.96)}15%{opacity:.88}60%{opacity:.6}100%{opacity:0;filter:blur(3px);transform:scale(1.05)}}
+.gl{animation:glitch .28s steps(2)}
+@keyframes glitch{0%{transform:translate(0)}25%{transform:translate(-3px,1px) skewX(4deg);text-shadow:2px 0 #f0f,-2px 0 #0ff}50%{transform:translate(3px,-1px)}75%{transform:translate(-1px,2px) skewX(-3deg);text-shadow:-2px 0 #f0f,2px 0 #0ff}100%{transform:translate(0)}}
+.bar.frozen{background:#5d6b7a;box-shadow:inset 0 0 8px #cfe3ff,0 0 6px #9fc3ff}
+.bar.burnt{box-shadow:0 0 12px #ff3b1f,inset 0 0 6px #ff7a1f}
+.bar.frozen::after,.bar.burnt::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 30% 18%,#000d 22%,transparent 42%),radial-gradient(circle at 72% 58%,#000e 26%,transparent 46%),radial-gradient(circle at 38% 88%,#000c 22%,transparent 42%)}
+.gauge:has(.bar.frozen),.gauge:has(.bar.burnt){cursor:pointer}
+body.tense::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at center,rgba(130,8,20,.3),transparent 70%);animation:bgbeat 1.3s infinite}
+@keyframes bgbeat{0%,100%{opacity:.2}12%{opacity:.95}24%{opacity:.3}38%{opacity:.8}}
+body.tense #card{border-color:#8a1a22;animation:tremble .17s infinite;box-shadow:0 0 0 4px #0c0a12,0 0 0 6px #7a1018,0 0 34px #b3121f99,inset 0 0 40px #8a0f1844}
+body.tense.crit #card{animation:tremble .17s infinite,heartcard 1.1s infinite}
+@keyframes tremble{0%,100%{margin-left:0}33%{margin-left:-1px}66%{margin-left:1px}}
+#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:60;max-width:min(88vw,340px);text-align:center;padding:8px 14px;border-radius:10px;font-size:.85rem;pointer-events:none;
+  background:#1b1626ee;border:1px solid #c9a24b;color:#f1d98a;box-shadow:0 6px 20px #000a;opacity:0}
+#toast.go{animation:toastIn 2.6s ease-out}
+@keyframes toastIn{0%{opacity:0;transform:translate(-50%,10px)}10%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}
+#pwr.spent{opacity:.45;filter:grayscale(1);cursor:not-allowed;border-style:dashed}
+.gauge{position:relative}
+.bar .fl{position:absolute;left:0;right:0;height:0;border-top:2px dashed #ffe08a;display:none;box-shadow:0 0 6px #ffe08a;z-index:2}
+.gauge .sh{position:absolute;top:-8px;right:-4px;font-size:.8rem;filter:drop-shadow(0 0 4px #ffe08a)}
+@keyframes hitFlash{0%{background:transparent}12%{background:#d4202acc;transform:translateX(-5px) scale(1.12)}28%{transform:translateX(5px) scale(1.08)}44%{background:#7a1018aa;transform:translateX(-3px)}100%{background:transparent;transform:none}}
+.gauge.hit{animation:hitFlash .95s ease-out;border-radius:8px;box-shadow:0 0 18px #ff2a3a}
+</style>
+</head>
+<body>
+<canvas id="fx" style="position:fixed;inset:0;pointer-events:none;z-index:0"></canvas>
+<div id="toast"></div><div id="veil"></div><div id="whisper"></div>
+<div id="trophy"><span class="ti">🏆</span><div><b class="tn"></b><small class="td"></small></div></div>
+
+<section class="screen on" id="start">
+  <h1>Royaume de cendres et de magie</h1>
+  <p>Un pacte originel lie votre lignée : la Mort vous ramène à chaque trépas, règne après règne, jusqu'à ce que la Lame sacrée soit forgée ou que le Démon des cendres tombe. Swipez. Mourez. Recommencez.</p>
+  <input id="name" placeholder="Nom du souverain" maxlength="20">
+  <select id="gender"><option>Roi</option><option>Reine</option></select>
+  <select id="diff"><option>Facile</option><option selected>Normal</option><option>Difficile</option></select>
+  <button class="big" id="startBtn">Commencer</button>
+  <button class="big" id="contBtn" style="display:none">Continuer la partie</button>
+  <button class="big" id="sanctBtn">🗝️ Sanctuaire des Reliques</button>
+</section>
+
+<section class="screen" id="game">
+  <div id="head"></div>
+  <div id="badges"></div>
+  <div id="march" title="La marche du Démon"><span id="frontFloat"></span><span>😈</span><div class="track"><div id="marchFill"></div><i class="mk" style="left:40%">🐺</i><i class="mk" style="left:65%">🌾</i><span id="marchDemon">😈</span></div><span>🏰</span></div>
+  <div id="narr" class="hint" style="min-height:2.6em;font-style:italic;max-width:34ch"></div>
+  <div class="gauges" id="gauges"></div>
+  <div id="card">
+    <div id="lab"></div>
+    <div id="glyph"></div>
+    <div id="portrait"></div>
+    <div id="who"></div>
+    <div id="text"></div>
+  </div>
+  <div class="choices"><button id="btnL"></button><button id="btnR"></button></div>
+  <div class="choices"><button id="pwr"></button><button id="mute" style="flex:0">🔊</button><button id="recBtn" style="flex:0">📜</button></div>
+  <p class="hint">Glissez la carte, ou utilisez les flèches ← →</p>
+</section>
+
+<section class="screen" id="sanct">
+  <h1>Sanctuaire des Reliques</h1>
+  <p class="hint" id="sanctQ"></p>
+  <ul id="sanctL" style="list-style:none;padding:0;width:100%;text-align:left"></ul>
+  <button class="big" id="sanctBack">Retour</button>
+</section>
+
+<section class="screen" id="recap">
+  <h1>Chronique</h1>
+  <ul id="recJ" class="hint" style="text-align:left;max-height:32vh;overflow:auto"></ul>
+  <ul id="recA" class="hint" style="text-align:left"></ul>
+  <button class="big" id="recBack">Retour</button>
+</section>
+
+<section class="screen" id="death">
+  <h1>Vous êtes mort. Encore.</h1>
+  <p id="deathCause"></p>
+  <p id="deathQuote" style="font-style:italic;color:#c9a24b"></p>
+  <p id="deathReign"></p>
+  <ul id="chron" class="hint" style="text-align:left"></ul>
+  <p class="hint">La Mort vous rappelle : le pacte originel exige un autre règne. Votre successeur hérite des terres, des alliances et des conséquences.</p>
+  <button class="big" id="nextReignBtn">Règne suivant</button>
+</section>
+
+<section class="screen" id="end">
+  <h1 id="endTitle"></h1>
+  <p id="endTxt"></p>
+  <p>Règnes : <span id="totalReigns"></span></p>
+  <p>Tours : <span id="totalTurns"></span></p>
+  <p>Événements marquants : <span id="flagsOut"></span></p>
+  <p id="collect" class="hint"></p>
+  <p id="teaser" style="font-style:italic;color:#c9a24b"></p>
+  <ul id="chronEnd" class="hint" style="text-align:left"></ul>
+  <button class="big" id="replayBtn">Rejouer</button>
+</section>
+
+<script>
+const $ = s => document.querySelector(s);
+const GAUGES = [['magie','🔮','Magie'],['armee','⚔️','Armée'],['argent','💰','Argent'],['citoyens','🏘️','Citoyens']];
+const G = GAUGES.map(g => g[0]);
+const MAX_TURNS = 350;
+const MARCH_SPEED = .4; /* avancée du Démon par tour : monte = plus dur, baisse = plus facile */
+
+/* ---------- Données : cartes ---------- */
+const E = (m=0, a=0, g=0, c=0, q=0) => ({magie:m, armee:a, argent:g, citoyens:c, quete:q});
+const C = (label, effets, flags=[], suite=[], mort='', p=1) => ({label, effets, flags, suite, mort, p});
+const K = (id, personnage, portrait, texte, gauche, droite, o={}) =>
+  ({id, personnage, portrait, texte, gauche, droite, condition:o.si||null, repetable:!!o.rep, suiteSeule:!!o.suite, special:!!o.spe});
+
+const CARDS = [
+  K('archimage_01','Archimage Veyron','🧙',"Majesté, la tour des mages réclame de l'or pour un rituel interdit.",
+    C('Refuser',E(-10,0,5),['rituel_refuse']), C('Financer',E(15,0,-10),['rituel_finance'],[{id:'archimage_02',delai:4}])),
+  K('archimage_02','Archimage Veyron','🧙',"Le rituel a réveillé quelque chose sous la tour…",
+    C('Sceller',E(-10,0,-5)), C('Laisser faire',E(10,0,0,-15),['creature_libre']), {suite:1}),
+  K('general_01','Général Kaldrek','🛡️',"Les rangs sont clairsemés. Il nous faut des recrues.",
+    C('Refuser',E(0,-10)), C('Lever une milice',E(0,15,-5,-10))),
+  K('marchand_01','Marchand Orsolo','🧔',"Des reliques maudites à prix cassé, Votre Grâce ?",
+    C('Refuser',E(0,0,0,-5),['a_refuse_marchand'],[{id:'marchand_02',delai:3}]), C('Acheter',E(10,0,-15))),
+  K('marchand_02','Marchand Orsolo','🧔',"Vexé, le marchand revient avec des mercenaires.",
+    C('Payer',E(0,5,-15)), C('Chasser',E(0,-10,0,5)), {suite:1}),
+  K('sorciere_01','Sorcière Mira','🧙‍♀️',"Je bénirai vos récoltes… contre un sacrifice.",
+    C('Refuser',E(0,0,0,-10)), C('Accepter',E(-10,0,0,15))),
+  K('peste','Peste','🦠',"Une épidémie ravage les faubourgs.",
+    C('Isoler',E(0,0,-10,-20)), C('Guérir par la magie',E(-10,0,0,10))),
+  K('catastrophe','Catastrophe','🌪️',"Une tempête a dévasté plusieurs villages.",
+    C('Secourir',E(0,0,-20,5)), C('Attendre',E(0,0,0,-15))),
+  K('tresor','Chasseur de trésor','🗝️',"Un trésor dort sous les ruines du vieux fort.",
+    C('Ignorer',E(-5,-5)), C('Descendre dans la crypte',E(),[],[{id:'crypte_1',delai:0}])),
+  K('frontiere','Seigneur voisin','🐺',"Ses troupes campent à votre frontière.",
+    C('Payer tribut',E(0,0,-15)), C('Combattre',E(0,-15,0,10))),
+  K('taxe','Intendant','💰',"Les caisses se vident. Augmentons les impôts ?",
+    C('Refuser',E(0,0,-5)), C('Taxer',E(0,0,15,-10))),
+  K('paysan','Paysan','👨‍🌾',"Une charrue neuve doublerait nos récoltes.",
+    C('Refuser',E(0,0,0,-5)), C('Financer',E(0,0,-10,10))),
+  K('seisme','Séisme','🌋',"La terre a tremblé sous la capitale.",
+    C('Reconstruire vite',E(0,0,-20,5)), C('Patienter',E(0,0,-5,-10))),
+  K('espion_01','Espion','🕵️',"Un noble complote contre vous.",
+    C('Ignorer',E(0,-5),['complot_ignore'],[{id:'noble_02',delai:5}]), C("L'arrêter",E(0,5,0,-5))),
+  K('noble_02','Noble rebelle','🎩',"Le noble a levé une armée privée.",
+    C('Négocier',E(0,0,-15)), C('Écraser',E(0,-15,0,5)), {suite:1}),
+  K('creature_01','Créature libérée','🐉',"Elle dévore le bétail du royaume.",
+    C('Combattre',E(0,-15,0,5)), C("L'apaiser par la magie",E(-15,0,0,5)), {si:s=>s.flags.includes('creature_libre')}),
+  K('festival','Villageois','🎭',"Ils réclament la fête de la Lune noire.",
+    C('Interdire',E(0,0,0,-10)), C('Autoriser',E(5,0,-10,10))),
+  K('conseil','Conseil des mages','🔮',"Ils exigent plus de pouvoir politique.",
+    C('Refuser',E(-15)), C('Accorder',E(15,-5))),
+  K('deserteurs','Capitaine','⚔️',"Des soldats désertent leurs postes.",
+    C('Pardonner',E(0,5,-5)), C('Punir',E(0,10,0,-10))),
+  K('prophetie','Voyante','👁️',"Elle prédit votre mort prochaine.",
+    C('Ignorer',E(-5)), C('Consulter',E(10,0,-5))),
+  K('archiviste','Archiviste','📜',"Un parchemin cite le vrai nom du Démon des cendres.",
+    C('Ignorer',E()), C('Étudier',E(0,0,-5,0,15))),
+  K('forgeron','Forgeron','🔨',"Je forgerai une lame capable de blesser le Démon. Il me faut de l'or.",
+    C('Refuser',E(0,0,5)), C('Commander',E(0,0,-15,0,15))),
+  K('heros','Jeune guerrier','🗡️',"Je veux être celui qui tuera le Démon.",
+    C('Refuser',E(0,5,0,-5)), C("L'entraîner",E(0,-10,0,0,15))),
+  K('pacte','Émissaire du Démon','😈',"Mon maître offre l'or de mille mines contre votre soumission.",
+    C('Refuser',E(0,0,0,-5,10)), C('Accepter',E(0,0,25,0,-15))),
+  K('alliance_est',"Duc de l'Est",'🕊️',"Le duc offre la main de son enfant et trois domaines frontaliers.",
+    C('Refuser',E(0,-5)), C('Épouser',E(0,10,5),['marie_alliance']), {si:s=>!s.conjoint}),
+  K('alliance_ouest',"Marchande de l'Ouest",'🏞️',"Entrez dans ma famille : ports, vignes et un coffre bien rempli.",
+    C('Refuser',E(0,0,-5)), C('Épouser',E(0,0,20,-5),['marie_alliance']), {si:s=>!s.conjoint}),
+  K('mariage_amour','Roturier','🌹',"Quelqu'un du peuple vous aime. L'épouser scandaliserait la noblesse.",
+    C('Renoncer',E(0,0,0,-5)), C('Épouser',E(0,-5,-5,20),['marie_amour']), {si:s=>!s.conjoint}),
+  K('amante_01','Admirateur secret','💋',"Une personne de la cour vous fait des avances en secret.",
+    C('Refuser',E()), C('Céder',E(5,0,0,-5),['amante']), {si:s=>!s.amante}),
+  K('scandale','Chambellan','🗞️',"La rumeur de votre liaison court à la cour.",
+    C('Nier',E(0,0,-10,-5)), C('Rompre',E(0,0,0,5),['rompt_amante']), {si:s=>!!s.conjoint && !!s.amante}),
+  K('heritage_mages','Archimage Veyron','🧙',"Votre prédécesseur a refusé notre rituel. Les mages s'en souviennent.",
+    C("S'excuser",E(5,0,-10)), C('Les défier',E(-15,0,0,5)), {si:s=>s.reign>1 && s.flags.includes('rituel_refuse')}),
+  K('heritage_noble','Fils du noble rebelle','🎩',"Mon père a été ignoré, puis ruiné. Je réclame justice.",
+    C('Le recevoir',E(0,0,-5,5)), C("L'exiler",E(0,5,0,-10)), {si:s=>s.reign>1 && s.flags.includes('complot_ignore')}),
+  K('heritage_alliance','Émissaire de l\'Est','🕊️',"Votre prédécesseur avait scellé une alliance. Qu'en est-il ?",
+    C('Honorer',E(0,0,-10,5)), C('Renier',E(0,-10,5)), {si:s=>s.reign>1 && s.flags.includes('marie_alliance')}),
+  K('bibliotheque','Bibliothécaire','📚',"La bibliothèque des mages brûle. Sauver les livres ou les gens ?",
+    C('Les gens',E(-10,0,0,10)), C('Les livres',E(10,0,0,-10))),
+  K('chevalier','Chevalier errant','🐎',"Il réclame un duel pour l'honneur de sa dame.",
+    C('Refuser',E(0,-5,0,-5)), C('Accepter',E(0,10,0,-5))),
+  K('mendiant','Mendiant','🪙',"Il demande l'aumône. Ses yeux brillent étrangement.",
+    C('Chasser',E(-5)), C('Donner',E(5,0,-5,5))),
+  K('apprenti','Apprenti mage','🔥',"Il jure invoquer la foudre. Il a déjà brûlé une grange.",
+    C('Bannir',E(-10,0,0,5)), C('Instruire',E(10,0,-5,-5))),
+  K('contrebandier','Contrebandier','🏴‍☠️',"Je livre des armes sans taxe, avec une part pour vous.",
+    C('Arrêter',E(0,5,-5,5)), C("S'associer",E(0,10,10,-10))),
+  K('grimoire','Mage exilé','📖',"J'ai gardé un grimoire interdit sur les faiblesses du Démon.",
+    C('Le brûler',E(5)), C('Le lire',E(-10,0,0,0,15))),
+  K('ermite','Vieil ermite','🏔️',"Je connais la montagne où le Démon fut scellé jadis.",
+    C('Ignorer',E()), C('Envoyer des éclaireurs',E(0,-5,-5,0,15))),
+  K('presage_1','Voyante','👁️',"Le ciel rougit. Les cendres tombent sur les champs.",
+    C('Rassurer le peuple',E(0,0,-5,5)), C('Doubler les gardes',E(0,5,-10)), {si:s=>s.turn>=100}),
+  K('presage_2','Éclaireur','🐴',"Des villages entiers ont disparu au nord.",
+    C('Évacuer',E(0,0,-10,5,5)), C("Envoyer l'armée",E(0,-10,0,0,5)), {si:s=>s.turn>=180}),
+  K('enfant','Médecin','👶',"Votre conjoint attend un enfant.",
+    C("Fêter l'événement",E(0,0,-10,10),['heritier']), C('Garder le secret',E(0,0,0,-5),['heritier']), {si:s=>!!s.conjoint && !s.heritier}),
+  K('conjoint_conseil','Votre conjoint','💍',"Je vous conseille de réduire les dépenses de la cour.",
+    C('Écouter',E(0,0,10,-5)), C('Ignorer',E(0,0,-5,5)), {si:s=>!!s.conjoint}),
+  K('amante_jalouse','Votre amante','💋',"Je veux une place officielle à la cour.",
+    C('Refuser',E(0,0,0,-5),['rompt_amante']), C('Accorder',E(5,0,-10)), {si:s=>!!s.amante}),
+  K('bal','Noble','🎻',"Le bal d'hiver ruine le trésor mais soude la noblesse.",
+    C('Annuler',E(0,-5,5,-5)), C('Organiser',E(0,5,-15,5))),
+  K('inquisition','Chasseur de sorciers','🔥',"Je traque les mages renégats dans vos terres.",
+    C('Autoriser',E(-15,0,0,10)), C('Interdire',E(10,0,0,-5))),
+  K('recolte','Paysan','🌾',"Récolte exceptionnelle. Que faire des surplus ?",
+    C('Stocker',E(0,0,10)), C('Distribuer',E(0,0,0,15))),
+  K('pelerins','Pèlerins','🕯️',"Ils viennent prier près de la tour des mages.",
+    C('Les accueillir',E(10,0,-5,5)), C('Les disperser',E(-5,5))),
+  K('heros_02','Jeune guerrier','🗡️',"Huit hivers ont passé. Je suis prêt à affronter les créatures du nord.",
+    C('Attendre',E()), C("L'envoyer",E(0,-5,0,0,10),[],[{id:'heros_03',delai:10}]), {suite:1}),
+  K('heros_03','Jeune guerrier','🗡️',"Je rapporte une écaille du Démon. Elle brûle encore.",
+    C('La fondre dans la lame',E(0,0,0,0,15)), C('La détruire',E(-5,0,0,5,5)), {suite:1}),
+  K('forgeron_02','Forgeron','🔨',"La lame est prête. Elle chante dans le noir.",
+    C('La garder au trésor',E(0,0,5,0,5)), C("La confier à l'armée",E(0,10,0,0,10)), {suite:1}),
+  K('pacte_02','Émissaire du Démon','😈',"Mon maître se souvient de votre refus. Ses ombres marchent.",
+    C('Tenir bon',E(0,-15,0,0,5)), C('Payer tribut',E(0,0,-20,-5)), {suite:1}),
+  K('noces','Maître de cérémonie','🔔',"Les cloches sonnent. Les noces seront-elles somptueuses ?",
+    C('Sobres',E(0,0,5,-5)), C('Somptueuses',E(0,0,-15,10)), {suite:1}),
+  K('archimage_03','Archimage Veyron','🧙',"Le mage qui a libéré la créature a rejoint le Démon.",
+    C('Le traquer',E(-5,-10,0,0,10)), C("L'ignorer",E(0,0,0,-10,-5)), {suite:1}),
+  K('enfant_jeux','Votre enfant','👦',s => `${s.enfant.nom} (${enfAge(s)} ans) veut apprendre : l'épée ou la magie ?`,
+    C("L'épée",E(0,5)), C('La magie',E(5)), {si:s=>!!s.enfant && enfAge(s)>=5}),
+  K('enfant_ado','Votre enfant','🧒',s => `${s.enfant.nom} a ${enfAge(s)} ans et veut mener une expédition contre le Démon.`,
+    C('Refuser',E(0,0,0,-5)), C('Autoriser',E(0,-5,0,0,10)), {si:s=>!!s.enfant && enfAge(s)>=14}),
+  K('enfant_adulte','Votre enfant','🧑',s => `${s.enfant.nom} est adulte et réclame un rôle à la cour.`,
+    C('Général',E(0,10)), C('Mage de cour',E(10)), {si:s=>!!s.enfant && enfAge(s)>=18}),
+  K('taverne','Tavernier','🍺',"Les soldats se battent dans ma taverne chaque nuit.",
+    C('Couvre-feu',E(0,5,0,-5)), C('Laisser faire',E(0,-5,0,5))),
+  K('bourreau','Bourreau','🪓',"Un sorcier attend la corde. Il jure être innocent.",
+    C('Pendre',E(-5,0,0,-5)), C('Gracier',E(5,0,0,5))),
+  K('orphelins','Matrone','🏚️',"Les orphelins de la guerre emplissent les rues.",
+    C('Ouvrir un hospice',E(0,0,-10,10)), C('Les enrôler',E(0,10,0,-10))),
+  K('mine','Mineur','⛏️',"On a trouvé un filon d'argent, mais la mine est hantée.",
+    C('Fermer',E(5,0,0,5)), C('Exploiter',E(-10,0,20,-5))),
+  K('rival','Ambassadeur rival','🦅',"Le royaume voisin propose un traité de commerce.",
+    C('Refuser',E(0,0,-5)), C('Signer',E(0,-5,15))),
+  K('dragon','Berger','🐑',"Une ombre immense vole au-dessus des montagnes.",
+    C('Ignorer',E(0,0,0,-5)), C('Envoyer des archers',E(0,-5,-5,5))),
+  K('guerisseuse','Guérisseuse','🌿',"Je soigne par les herbes, pas par la magie.",
+    C('La chasser',E(5,0,0,-5)), C('La protéger',E(-5,0,0,10))),
+  K('tribunal','Juge','⚖️',"Un noble a tué un paysan. Qui punir ?",
+    C('Le noble',E(0,-5,0,10)), C('Absoudre',E(0,5,5,-10))),
+  K('crypte_1','La crypte','⚰️',"Un escalier s'enfonce dans le noir. Des runes anciennes en gardent l'entrée.",
+    C('Descendre seul',E(),[],[{id:'crypte_2a',delai:0}]), C('Emmener des soldats',E(0,-5),[],[{id:'crypte_2b',delai:0}]), {suite:1}),
+  K('crypte_2a','La crypte','⚰️',"Seul dans le couloir, vous sentez des dalles piégées sous vos pieds.",
+    C('Avancer prudemment',E(0,0,-5),[],[{id:'crypte_3',delai:0}]), C('Courir',E(),[],[{id:'crypte_piege',delai:0}]), {suite:1}),
+  K('crypte_2b','La crypte','⚰️',"Vos soldats découvrent un coffre scellé et une porte gardée par des runes.",
+    C('Ouvrir le coffre',E(),[],[{id:'crypte_coffre',delai:0}]), C('Forcer la porte',E(0,-5),[],[{id:'crypte_3',delai:0}]), {suite:1}),
+  K('crypte_3','Gardien squelette','💀',"Dans la salle du tombeau, un gardien d'os se redresse.",
+    C('Le combattre',E(0,-5),[],[{id:'crypte_gloire',delai:0}]), C('Lui parler en ancienne langue',E(-5),[],[{id:'crypte_tresor',delai:0}]), {suite:1}),
+  K('crypte_piege','La crypte','🕳️',"Une dalle s'effondre. Vous remontez à la surface, blessé et les mains vides.",
+    C('Rentrer au château',E(0,0,-5)), C('Faire sceller la crypte',E(0,-5,-5,5)), {suite:1}),
+  K('crypte_coffre','La crypte','💰',"Le coffre regorge d'or ancien, mais un piège a tué deux soldats.",
+    C("Partager l'or",E(0,0,15,5)), C('Tout garder',E(0,-5,25,-5)), {suite:1}),
+  K('crypte_gloire','La crypte','⚔️',"Le gardien s'effondre. Dans le tombeau : l'épée d'un roi oublié et un parchemin du Démon.",
+    C("Prendre l'épée",E(0,10,0,0,5)), C('Prendre le parchemin',E(5,0,0,0,15)), {suite:1}),
+  K('crypte_tresor','La crypte','👑',"Le gardien s'incline. Le trésor est à vous, mais la magie quitte la crypte.",
+    C('Tout prendre',E(-10,0,25)), C('Laisser une offrande',E(5,0,10,5)), {suite:1}),
+  K('exorcisme','Archimage Veyron','🧙',"Je peux lever la malédiction du Démon. Le rituel me coûtera cher.",
+    C('Refuser',E()), C('Lever la malédiction',E(-10,0,-10),['st_cure']), {suite:1}),
+  K('lune_de_miel','Maître de cérémonie','💞',"Le royaume attend : partirez-vous en voyage de noces ?",
+    C('Partir',E(0,0,-10,10)), C('Rester',E(0,5,0,-5)), {suite:1}),
+  K('crypte_sarcophage','La crypte','⚱️',"Au fond du tombeau : un sarcophage scellé et un escalier vers les abysses.",
+    C('Ouvrir le sarcophage',E(0,0,15),[],[{id:'crypte_sortie',delai:0}],"Une main d'os vous a agrippé : le sarcophage était habité.",.25),
+    C('Descendre aux abysses',E(0,-5,0,0,10),['cr_abysse'],[{id:'crypte_sortie',delai:0}]), {suite:1}),
+  K('crypte_sortie','La crypte','🌅',s => s.flags.includes('cr_soldats') ? (s.flags.includes('cr_cupide') ? "À la sortie, les soldats survivants fixent votre part d'or avec envie." : "Les soldats vous suivent, fiers, vers la lumière.") : "Seul, vous remontez l'escalier. Des pas vous suivent dans le noir.",
+    C('Partir en silence',E(),[],[{id:s => echoId(s),delai:18}]), C('Vanter votre exploit à la cour',E(0,0,0,5),['cr_ebruite'],[{id:s => echoId(s),delai:12}]), {suite:1}),
+  K('echo_vengeance','Soldat trahi','🗡️',"Les soldats que vous avez trompés dans la crypte marchent sur le palais.",
+    C('Les affronter',E(0,-15),[],[],"Les soldats trahis vous ont égorgé dans la nuit.",.3), C('Payer leur silence',E(0,0,-20)), {suite:1}),
+  K('echo_demon','Voix du Démon','😈',"Le parchemin brûle votre main : le Démon sait que vous cherchez son nom.",
+    C('Le brûler',E(-5,0,0,0,-10)), C('Le garder',E(0,0,0,-5,10),[],[],"Le Démon a suivi la trace du parchemin jusqu'à votre chambre.",.2), {suite:1}),
+  K('echo_spectre','Spectre','👻',"Un spectre bienveillant vous remercie de votre offrande.",
+    C('Demander conseil',E(0,0,0,0,10)), C('Demander de la magie',E(15)), {suite:1}),
+  K('echo_epee','Épée du roi oublié','🗡️',"L'épée que vous avez prise réclame du sang.",
+    C('La ranger',E(0,-5)), C('La brandir',E(0,15,0,-5),[],[],"L'épée maudite a retourné votre bras contre vous.",.2), {suite:1}),
+  K('belle_famille','Belle-famille','👪',s => s.flags.includes('noces_fastes') ? "Éblouie par vos noces, votre belle-famille exige un titre." : "Vexée par des noces sobres, votre belle-famille réclame réparation.",
+    C('Céder',E(0,0,-10,5)), C('Refuser',E(0,-5),['belle_rancune'],[{id:'conjoint_trahison',delai:20}]), {suite:1}),
+  K('conjoint_trahison','Votre conjoint','🍷',"Votre conjoint vous tend une coupe de vin, le regard fuyant.",
+    C('Refuser la coupe',E(0,0,0,-5)), C('Boire',E(),[],[],"Le vin était empoisonné : votre conjoint vous a trahi.",1), {suite:1}),
+  K('amante_chantage','Votre amante','💔',"Votre amante menace de révéler votre liaison au royaume.",
+    C('Payer',E(0,0,-15)), C('La faire taire',E(0,0,0,-10),[],[],"Votre amante avait tout prévu : une lame vous attendait dans l'ombre.",.4), {suite:1}),
+  K('maldrek_01','Conseiller Maldrek','🐍',"Je peux piller en secret le trésor du duc voisin. Nous partagerons.",
+    C('Refuser',E()), C('Accepter',E(0,0,20),['maldrek_pacte'],[{id:'maldrek_02',delai:12}])),
+  K('maldrek_02','Conseiller Maldrek','🐍',"Ma part, Majesté : le titre de grand vizir.",
+    C('Refuser',E(0,0,0,-5),[],[{id:'maldrek_trahison',delai:15}]), C('Accepter',E(0,0,-10),[],[{id:'maldrek_03',delai:14}]), {suite:1}),
+  K('maldrek_03','Grand vizir Maldrek','🐍',"Le vizir puise un peu trop dans le trésor.",
+    C('Le surveiller',E(0,0,5,-5)), C('Fermer les yeux',E(0,0,-20),[],[{id:'maldrek_trahison',delai:10}]), {suite:1}),
+  K('maldrek_trahison','Maldrek','🐍',"Maldrek ouvre les portes aux rebelles !",
+    C('Fuir',E(0,-15,-10,-10)), C('Combattre',E(0,-10),[],[],"Maldrek vous a poignardé dans la salle du trône.",.5), {suite:1}),
+  K('pret_01','Prêteur Orsolo','🧔',"Je vous prête 30 pièces d'or, remboursables dans dix ans.",
+    C('Refuser',E()), C('Accepter',E(0,0,30),[],[{id:'pret_02',delai:10}])),
+  K('pret_02','Prêteur Orsolo','🧔',"Le terme est échu. Je réclame 40 pièces.",
+    C('Payer',E(0,0,-30)), C('Refuser',E(0,5),[],[{id:'pret_03',delai:6}]), {suite:1}),
+  K('pret_03','Mercenaires','⚔️',"Les mercenaires d'Orsolo viennent saisir vos terres.",
+    C('Résister',E(0,-20),[],[],"Les mercenaires ont forcé les portes et vous ont tué.",.4), C('Céder des terres',E(0,0,0,-10)), {suite:1}),
+  K('zareth_01','Mage noir Zareth','🦇',"Offrez-moi un prisonnier et je vous donnerai un sort sans pareil.",
+    C('Refuser',E()), C('Accepter',E(15),[],[{id:'zareth_02',delai:16}])),
+  K('zareth_02','Mage noir Zareth','🦇',"Le prisonnier est revenu… changé. Ses yeux sont noirs.",
+    C('Le tuer',E(-10,0,0,-5)), C('Le garder à votre service',E(10,10,0,-10),[],[],"Le prisonnier revenu d'entre les morts vous a étranglé.",.35), {suite:1}),
+  K('milice_revolte','Chef de milice','🔥',"Vos miliciens, mal payés, se révoltent.",
+    C('Les payer',E(0,0,-20)), C('Les écraser',E(0,-15),[],[],"Vos propres miliciens ont mis le feu au château.",.4), {suite:1}),
+  K('taxe_revolte','Paysans','🌾',"Les villages brûlent les registres d'impôts et marchent sur la capitale.",
+    C('Baisser les taxes',E(0,0,-15,10)), C('Envoyer les gardes',E(0,-10,0,-10),[],[],"La foule en colère a pris d'assaut le palais.",.35), {suite:1}),
+  K('mine_hante','Mineur','⛏️',"La mine hantée a englouti des ouvriers. On entend des voix.",
+    C('La sceller',E(5,0,-10)), C('Descendre voir',E(0,0,0,0,5),[],[],"Les voix de la mine vous ont entraîné dans l'obscurité.",.3), {suite:1}),
+  K('bourreau_fantome','Spectre du pendu','👻',"Le sorcier que vous avez pendu hante vos nuits.",
+    C('Faire exorciser',E(-5,0,-5)), C('Ignorer',E(-5,0,0,-5),[],[],"Le spectre du pendu vous a glacé le cœur.",.25), {suite:1}),
+  K('echo_mages_1','Guilde des mages','🔮',"La Guilde que vous avez jadis financée propose une alliance secrète.",
+    C('Refuser',E(-5,0,0,-5)), C('Accepter',E(15,0,0,0,5),['alliance_mages'],[{id:'echo_mages_2',delai:40}]), {suite:1}),
+  K('echo_mages_2','Guilde des mages','🔮',"La Guilde exige un siège permanent au conseil.",
+    C('Refuser',E(-10),[],[],"La Guilde vous a réduit en cendres lors du conseil.",.3), C('Accorder',E(10,-5,0,-5)), {suite:1}),
+  K('echo_dynastie_1','Prétendant','👑',"Le petit-fils du noble que vous avez ignoré revendique le trône.",
+    C('Négocier',E(0,0,-15),[],[{id:'echo_dynastie_2',delai:30}]), C("L'exiler",E(0,5,0,-10)), {suite:1}),
+  K('echo_dynastie_2','Prétendant','👑',"Les nobles rallient le prétendant.",
+    C('Combattre',E(0,-15),[],[],"Le prétendant et ses nobles vous ont renversé.",.35), C('Céder des terres',E(0,-5,-10),['concession_noble']), {suite:1}),
+  K('echo_voisin_1','Fils du seigneur','🐺',"Devenu adulte, le fils du seigneur que vous avez vaincu jure vengeance.",
+    C('Offrir la paix',E(0,-5,-10)), C('Se préparer',E(0,10,-10),[],[{id:'echo_voisin_2',delai:25}]), {suite:1}),
+  K('echo_voisin_2','Armée vengeresse','⚔️',"Ses armées franchissent la frontière.",
+    C('Tenir la ligne',E(0,-20),[],[],"L'armée vengeresse a pris votre capitale.",.3), C('Négocier',E(0,0,-20,-5)), {suite:1}),
+  K('culte_1','Adorateurs','🕯️',"Des adorateurs d'un dieu oublié vous offrent leur loyauté.",
+    C('Les chasser',E(5,0,0,5)), C('Les accueillir',E(10,0,0,-5),['culte_oublie'],[{id:'culte_2',delai:30}]), {suite:1}),
+  K('culte_2','Dieu oublié','🌑',"Le dieu oublié réclame un sacrifice en retour de ses faveurs.",
+    C('Refuser',E(-10),[],[],"Le dieu oublié vous a arraché le souffle.",.4), C('Offrir un condamné',E(15,0,0,-10)), {suite:1}),
+  K('relique_01','Pilleur de tombes','🏺',"J'ai déterré la relique d'un dieu oublié. Elle chuchote.",
+    C('La détruire',E(-5,0,0,5)), C('La garder',E(10,0,0,-5),['culte_oublie'],[{id:'culte_1',delai:40}]), {si:s=>s.turn>=20}),
+  K('guilde_01','Guilde des assassins','🗡️',"Nos services sont à vous, Majesté. Un ennemi à faire taire ?",
+    C('Refuser',E()), C('Engager la Guilde',E(0,5,-10),['guilde_pacte'],[{id:'guilde_02',delai:40}]), {si:s=>s.turn>=25}),
+  K('guilde_02','Guilde des assassins','🗡️',"La Guilde sait où dort votre famille. Elle exige un tribut.",
+    C('Payer',E(0,0,-20),[],[{id:'guilde_03',delai:30}]), C('Refuser',E(0,-5),[],[],"Les assassins de la Guilde ont tenu leur promesse.",.5), {suite:1}),
+  K('guilde_03','Guilde des assassins','🗡️',"La Guilde propose un dernier contrat : trahir votre allié.",
+    C('Accepter',E(0,0,15,-10)), C('Refuser',E(0,-5),[],[],"La Guilde a effacé la dette dans votre sang.",.3), {suite:1}),
+  K('espion_voisin','Espion royal','🕵️',"Votre espion s'est infiltré à la cour du royaume voisin.",
+    C('Le laisser dormir',E(0,0,-5)), C('Exiger des secrets',E(0,0,-10,0,10))),
+  K('assassin_cible','Capitaine des gardes','🛡️',"Rumeur : un duc prépare votre assassinat.",
+    C('Doubler la garde',E(0,-5,-10)), C('Frapper en premier',E(0,5,0,-10))),
+  K('grande_peste','Médecin royal','☠️',"La Grande Peste revient. Quarantaine ou magie de guérison ?",
+    C('Quarantaine',E(0,-5,-10,-10)), C('Magie de guérison',E(-15,0,0,10)), {si:s=>s.turn>=60}),
+  K('famine_01','Grenetier','🌾',"Les greniers sont vides. L'hiver sera long.",
+    C('Rationner',E(0,0,-5,-10)), C("Magie d'abondance",E(-15,0,0,10),[],[{id:'famine_02',delai:20}]), {si:s=>s.turn>=40}),
+  K('famine_02','Grenetier','🌾',"La magie d'abondance s'épuise : les récoltes pourrissent.",
+    C('Importer du grain',E(0,0,-20,5)), C('Un rituel plus puissant',E(-10,0,0,5),[],[],"Le rituel d'abondance a dévoré le royaume et vous avec.",.25), {suite:1}),
+  K('precepteur','Précepteur','📚',s => `Quel maître pour ${s.enfant.nom} ?`,
+    C("Maître d'armes",E(),['edu_arme']), C('Archimage',E(),['edu_magie']), {si:s=>!!s.enfant && enfAge(s)>=6 && enfAge(s)<12}),
+  K('academie','Académie royale','🎓',s => `${s.enfant.nom} veut étudier hors du château.`,
+    C('Parcourir le royaume',E(0,0,-5,5),['edu_peuple']), C("Au cœur de l'armée",E(0,5),['edu_arme']), {si:s=>!!s.enfant && enfAge(s)>=12 && enfAge(s)<18}),
+  K('expedition_01','Navigateur','⛵',"Je mènerai trois navires vers les terres lointaines. Il me faut de l'or.",
+    C('Refuser',E()), C('Financer',E(0,0,-15),['expedition'],[{id:() => Math.random() < .3 ? 'expedition_naufrage' : 'expedition_retour',delai:20}]), {si:s=>s.turn>=30}),
+  K('expedition_retour','Navigateur','🚢',"Les navires reviennent, la cale pleine de secrets et de curiosités.",
+    C('Les cartes',E(0,0,0,0,10)), C("L'or",E(0,0,25)), {suite:1}),
+  K('expedition_naufrage','Survivant','🌊',"Un seul navire revient, à demi brisé. Le navigateur est mort.",
+    C('Honorer les morts',E(0,0,-5,5)), C('Hâter les affaires',E(0,0,5,-5)), {suite:1}),
+  K('presage_3','Voyante','👁️',"Les étoiles s'éteignent une à une. Le Démon est proche.",
+    C('Rassembler les armées',E(0,10,-10)), C('Prier les mages',E(10,0,-10)), {si:s=>s.turn>=250}),
+  K('presage_4','Éclaireur','🐴',"Le nord brûle. La cendre atteint la capitale.",
+    C('Évacuer le nord',E(0,0,-10,5,5)), C('Fortifier',E(0,10,-10)), {si:s=>s.turn>=300}),
+  K('faction_nobles','Duchesse Valmire','👑',"Les nobles, que vous avez tant gâtés, forment une ligue.",
+    C('La dissoudre',E(0,-10,0,5),[],[],"La ligue nobiliaire vous a fait empoisonner.",.2), C('Y adhérer',E(0,5,-10,-5)), {si:s=>s.align.nobles>=3}),
+  K('cour_corrompue','Intendant','🕳️',"La corruption ronge votre cour.",
+    C('Purger',E(0,-5,5,5)), C('Fermer les yeux',E(0,0,10,-10)), {si:s=>s.align.corruption>=3}),
+  K('doctrine','Grand mage','🕯️',"Faut-il établir une doctrine officielle : la Magie souveraine ou la Foi du Fer ?",
+    C('Magie souveraine',E(10,-5)), C('Foi du Fer',E(-5,10)), {si:s=>s.turn>=50}),
+  K('fragment_rumeur','Vagabond','🧭',"On dit que la Lame sacrée fut brisée en trois fragments, cachés dans les royaumes.",
+    C('Ignorer',E()), C('Écouter',E(0,0,0,0,5)), {si:s=>s.turn>=20 && !['frag1','frag2','frag3'].every(has)}),
+  K('mage_amulette','Archimage Veyron','🧙',"Cette amulette… elle vient des Abysses ! Présentez-la-moi.",
+    C("La garder",E()), C("Présenter l'Amulette des Abysses",E(15,0,0,0,10),['abysses_ok'],[{id:'abysses_1',delai:8}]),
+    {si:s=>has('amulette') && !s.flags.includes('abysses_ok')}),
+  K('abysses_1','Archimage Veyron','🧙',"Veyron ouvre un portail vers les Abysses.",
+    C('Le refermer',E(0,0,0,-5)), C('Y envoyer des mages',E(-10,0,0,0,10),[],[{id:'abysses_2',delai:12}]), {suite:1}),
+  K('abysses_2','Mages des Abysses','🫧',"Vos mages reviennent avec la Perle des Abysses et un avertissement.",
+    C('Prendre la Perle',E(10,5)), C('Sceller le portail',E(0,0,0,5,5)), {suite:1}),
+  K('demon_ecaille','Émissaire du Démon','😈',"Mon maître sent l'Écaille que vous détenez. Rendez-la.",
+    C('La rendre',E(0,0,15,-5,-10)), C("Brandir l'Écaille",E(5,0,0,0,15),[],[],"L'émissaire a reculé… puis frappé : l'Écaille vous a brûlé.",.2),
+    {si:s=>has('ecaille')}),
+  K('grimoire_vivant','Grimoire Interdit','📕',"Le Grimoire s'ouvre de lui-même à une page sanglante.",
+    C('Le refermer',E()), C('Lire à voix haute',E(20,0,0,-10,5),[],[],"Les mots du Grimoire ont dévoré votre esprit.",.25),
+    {si:s=>has('grimoire')}),
+  K('fantome_couronne',"Roi oublié",'👻',"La Couronne d'Oubli vous reconnaît. Un fantôme réclame son trône.",
+    C('Le chasser',E(-5,0,0,5)), C('Lui céder une terre',E(5,0,-10,0,5)), {si:s=>has('couronne')}),
+  K('forge_lame','Forgeron','🔨',"Les trois fragments de la Lame sacrée vibrent à l'unisson. Je peux les assembler.",
+    C('Plus tard',E()), C('Assembler la Lame sacrée',E(0,10,-15,0,15)), {si:s=>['frag1','frag2','frag3'].every(has) && !has('lame')}),
+  K('nord_provocation','Seigneurs du Nord','🐺',"Les Seigneurs du Nord exigent un droit de passage sur vos terres.",
+    C('Refuser',E(0,5,0,-5)), C('Accorder',E(0,-5,5)), {si:s=>s.turn>=30}),
+  K('nord_ultimatum','Seigneurs du Nord','🐺',"Le Nord lance un ultimatum : un tribut annuel, ou la guerre.",
+    C('Refuser',E(0,10,0,-5)), C('Payer',E(0,0,-20)), {suite:1}),
+  K('nord_invasion','Seigneurs du Nord','🔥',"Les Seigneurs du Nord franchissent le col !",
+    C('Défendre les cols',E(0,-20),[],[],"Les hordes du Nord ont submergé le col, puis le palais.",.25), C('Replier sur la capitale',E(0,-10,0,-10)), {suite:1}),
+  K('nord_siege','Seigneurs du Nord','🏰',"Le siège de la capitale commence.",
+    C('Sortie nocturne',E(0,-10,-5),[],[],"Votre sortie nocturne a tourné au massacre.",.3), C('Tenir le siège',E(0,0,-15,-10)), {suite:1}),
+  K('nord_paix','Seigneurs du Nord','🕊️',"Le Nord propose la paix, au prix d'une province.",
+    C('Refuser',E(0,-10)), C('Céder une province',E(0,5,0,5)), {suite:1}),
+  K('guerre_usure','Maréchal','⚔️',"La guerre d'usure épuise vos troupes et vos greniers.",
+    C('Négocier une trêve',E(0,0,-15)), C('Continuer',E(0,-15,0,-10)), {suite:1}),
+  K('guerre_usure_2','Maréchal','⚔️',"Les pertes s'accumulent. Les soldats murmurent.",
+    C("Lever l'impôt de guerre",E(0,5,15,-15)), C('Abandonner la frontière',E(0,0,0,-5)), {suite:1}),
+  K('brigands_01','Capitaine des routes','🏴‍☠️',"Des brigands pillent les routes que vous avez laissées fermer.",
+    C('Escorter les convois',E(0,-5,-10)), C('Les ignorer',E(0,0,-5,-10)), {suite:1}),
+  K('brigands_02','Chef brigand','🏴‍☠️',"Les brigands tiennent désormais une forteresse.",
+    C("L'assiéger",E(0,-15),[],[],"Les brigands ont percé vos lignes jusqu'à votre tente.",.2), C('Les payer',E(0,0,-15)), {suite:1}),
+  K('tribut_exige','Émissaire du Nord','📜',"Le Nord réclame un tribut plus lourd.",
+    C('Payer',E(0,0,-20)), C('Refuser',E(0,5)), {suite:1}),
+  K('ombre_prophete',"Prophète de l'Ombre",'🕯️',"Un prophète prêche dans les faubourgs : la magie est divine.",
+    C('Le bannir',E(-5,0,0,5)), C('Le protéger',E(10,0,0,-5)), {suite:1}),
+  K('ombre_secte','Fidèles de l\'Ombre','🌘',"La secte de l'Ombre compte désormais des milliers de fidèles.",
+    C('Interdire la secte',E(0,5,0,-10)), C('La reconnaître',E(15,0,0,-10)), {suite:1}),
+  K('schisme','Haut mage','🌑',"Le royaume se divise : la foi du Fer contre la foi de l'Ombre.",
+    C('Soutenir la foi du Fer',E(-15,10)), C("Soutenir l'Ombre",E(15,-10)), {suite:1}),
+  K('croisade_peuple','Foule en armes','✝️',"Le peuple se lève en croisade contre la couronne !",
+    C('Négocier',E(0,0,-15,5)), C('Réprimer',E(0,-15,0,-15),[],[],"La croisade du peuple a pris le palais d'assaut.",.35), {suite:1}),
+  K('croisade_fin','Chef de la croisade','✝️',"Le chef de la croisade exige votre abdication.",
+    C('Abdiquer',E(0,0,0,20),[],[],"Vous avez abdiqué : un autre porte désormais la couronne.",1), C('Le faire arrêter',E(0,-10,0,-10)), {suite:1}),
+  K('ombre_apaisement','Grande prêtresse','🌘',"Les fidèles de l'Ombre demandent un temple officiel.",
+    C('Refuser',E(0,0,0,-5)), C('Bâtir le temple',E(10,0,-15,5)), {si:s=>s.flags.includes('ombre_protegee')}),
+  K('faillite_1','Trésorier','💸',"Le trésor est vide. Les banquiers refusent de vous prêter.",
+    C('Vendre un domaine',E(0,0,25,-5)), C('Emprunter à la Guilde',E(0,0,20)), {si:s=>s.argent<=30 && s.turn>=60}),
+  K('guilde_marchands_1','Guilde des Marchands','🏦',"La Guilde réclame ses intérêts, et un droit sur vos douanes.",
+    C('Refuser',E(0,0,0,5)), C('Céder les douanes',E(0,0,10,-5)), {suite:1}),
+  K('guilde_marchands_2','Guilde des Marchands','🏦',"La Guilde saisit vos terres impayées.",
+    C('Résister',E(0,-10),[],[],"Les mercenaires de la Guilde ont forcé les portes.",.25), C('Céder',E(0,0,-10)), {suite:1}),
+  K('peste_noire_1','Médecin','☠️',"La Peste Noire ravage les villes.",
+    C('Fermer les villes',E(0,-5,-15,-10)), C('Brûler les quartiers',E(0,0,0,-20)), {suite:1}),
+  K('peste_noire_2','Survivants','☠️',"Les survivants accusent les mages et la noblesse.",
+    C('Accuser les mages',E(-15,0,0,10)), C('Accuser les nobles',E(0,0,5,10)), {suite:1}),
+  K('reprise','Chroniqueur','🌅',"Le royaume se relève lentement de la dépression.",
+    C('Réformer les impôts',E(0,0,10,5)), C('Investir dans les routes',E(0,0,-10,10)), {suite:1}),
+  K('vente_domaine','Notaire','📜',"Un riche marchand offre une fortune pour l'un de vos domaines.",
+    C('Refuser',E()), C('Vendre',E(0,0,30)), {si:s=>s.terres>0 && s.argent<=50}),
+  K('enfant_cruel','Votre enfant','😠',s => `${s.enfant.nom} a fait fouetter un serviteur.`,
+    C('Le punir',E(0,0,0,5)), C('Le laisser faire',E(0,5,0,-10)), {si:s=>!!s.enfant && enfAge(s)>=10 && s.flags.includes('enfant_belliqueux')}),
+  K('enfant_fou','Votre enfant','🌀',s => `${s.enfant.nom} parle aux murs et dessine des runes sanglantes.`,
+    C("L'enfermer",E(0,0,0,-5)), C("L'encourager",E(10,0,0,-5)), {si:s=>!!s.enfant && enfAge(s)>=10 && s.flags.includes('enfant_mage') && s.align.magie>=2}),
+  K('enfant_vertu','Votre enfant','🌟',s => `${s.enfant.nom} soigne les pauvres sans escorte.`,
+    C('Le louer',E(0,0,0,10)), C('Le freiner',E(0,5,0,-5)), {si:s=>!!s.enfant && enfAge(s)>=10 && (s.flags.includes('edu_peuple') || s.comp.enfant>=60)}),
+  K('lignee_tyran_1','Conseiller','👑',"Le nouveau souverain veut des exécutions publiques.",
+    C('Refuser',E(0,-5,0,5),[],[],"Le souverain tyran vous a fait pendre.",.15), C('Approuver',E(0,10,0,-15)), {si:s=>s.flags.includes('regne_tyran')}),
+  K('lignee_tyran_2','Villageois','🔥',"Des villages se révoltent contre la tyrannie.",
+    C('Sévir',E(0,-10,0,-15)), C('Gracier',E(0,-5,0,10)), {suite:1}),
+  K('lignee_fou_1','Archimage','🧙',"Le souverain mage fou veut ouvrir une brèche dans le monde.",
+    C("S'y opposer",E(-10,0,0,5),[],[],"Le souverain fou vous a consumé d'un éclair.",.2), C('Le laisser faire',E(20,0,0,-15)), {si:s=>s.flags.includes('regne_fou')}),
+  K('lignee_fou_2','Gardes','🌀',"La brèche crache des créatures.",
+    C('Fermer la brèche',E(-20,-5,0,5)), C('Les utiliser comme armée',E(0,15,0,-20)), {suite:1}),
+  K('lignee_malediction','Spectre ancestral','👻',"Vos ancêtres hurlent dans les murs : la lignée est maudite.",
+    C('Offrir un sacrifice',E(-10,0,-10,0,5)), C('Briser le sceau',E(0,0,0,-10,10),[],[],"La malédiction de la lignée vous a emporté.",.3), {si:s=>s.reign>2 && (s.flags.includes('regne_tyran') || s.flags.includes('regne_fou'))}),
+  K('ambassade_sud','Ambassadeur du Sud','🕊️',"Une ambassade du Sud attend depuis des semaines d'être reçue.",
+    C("L'ignorer",E(0,0,5)), C('La recevoir',E(0,0,-10))),
+  K('sud_rupture','Ambassadeur du Sud','🕊️',"Le Sud rompt l'alliance et ferme ses ports.",
+    C('Menacer',E(0,10,-5)), C("S'excuser",E(0,0,-15)), {suite:1}),
+  K('noblesse_exigence',"Duc d'Ouest",'🏰',"Les ducs réclament l'exemption d'impôts sur leurs terres.",
+    C('Refuser',E(0,-5,5)), C('Accorder',E(0,0,-10,-5))),
+  K('province_revolte_1','Gouverneur','🔥',"La province de l'Ouest s'est révoltée.",
+    C('Négocier',E(0,0,-10,5)), C("Envoyer l'armée",E(0,-10,0,-10)), {suite:1}),
+  K('province_revolte_2','Gouverneur','🔥',"La guerre civile gagne la province voisine.",
+    C('Écraser la révolte',E(0,-20,0,-10),[],[],"La guerre civile a dévoré votre armée et votre trône.",.25), C('Céder la province',E(0,0,0,5)), {suite:1}),
+  K('reconquete','Général','🚩',"Le général propose de reconquérir une terre perdue.",
+    C('Attendre',E()), C('Reconquérir',E(0,-15,-10,5)), {si:s=>s.pertes.length>0}),
+  K('routes_marchandes','Marchand','🛤️',"Les routes fermées étranglent le commerce.",
+    C('Rouvrir les routes',E(0,-5,-10)), C('Taxer les passages',E(0,0,10,-10)), {si:s=>s.flags.includes('routes_fermees')}),
+  K('heritage_nord','Seigneur du Nord','🐺',"Votre prédécesseur a snobé le Nord. Il réclame réparation.",
+    C('Envoyer un présent',E(0,0,-15)), C('Refuser',E(0,5)), {si:s=>s.reign>1 && s.flags.includes('nord_provoque')}),
+  K('heritage_clerge','Haute prêtresse','🌘',"Les fidèles de l'Ombre attendent la faveur accordée à votre ancêtre.",
+    C('Les écarter',E(-10,0,0,5)), C('Les honorer',E(10,0,0,-5)), {si:s=>s.reign>1 && s.flags.includes('ombre_protegee')}),
+  K('heritage_guilde','Guilde des Marchands','🏦',"La Guilde exige que vous honoriez les dettes de votre ancêtre.",
+    C('Refuser',E()), C('Payer',E(0,0,-20)), {si:s=>s.reign>1 && s.flags.includes('dette_guilde')}),
+  K('heritage_province','Province rebelle','🔥',"Les provinces rebelles se souviennent de votre prédécesseur.",
+    C('Les apaiser',E(0,0,-10,10)), C('Les mater',E(0,-10,0,-10)), {si:s=>s.reign>1 && s.flags.includes('province_en_revolte')}),
+  K('fete_famille','Votre conjoint','💍',"Une grande fête de famille réunirait les deux dynasties.",
+    C('La décliner',E(0,0,5,-5)), C('L\'organiser',E(0,0,-10,10)), {si:s=>!!s.conjoint}),
+  K('enfant_dispute','Votre enfant','😤',s => `${s.enfant.nom} conteste vos ordres devant la cour.`,
+    C('Le réprimander',E(0,5,0,-5)), C('L\'écouter',E(0,-5,0,5)), {si:s=>!!s.enfant && enfAge(s)>=12}),
+  K('jumeaux','Sage-femme','👶',"Deux héritiers sont nés ! Lequel faut-il favoriser ?",
+    C("L'aîné",E(0,5,0,-5)), C('Le cadet',E(5,0,0,-5)), {si:s=>!!s.conjoint && !s.enfant}),
+  K('rivalite_jumeaux','Vos jumeaux','⚔️',"Vos jumeaux s'affrontent pour le trône.",
+    C('Partager le royaume',E(0,-5,-10,5)), C('Trancher',E(0,5,0,-10),[],[],"Le jumeau évincé a ourdi votre mort.",.25), {suite:1}),
+  K('conjoint_malade','Médecin','🩺',"Votre conjoint est gravement malade.",
+    C('Appeler les mages',E(-10,0,-5,5)), C('Les herboristes',E(0,0,-10,5)), {si:s=>!!s.conjoint}),
+  K('adoption','Orphelin','🧒',"Un orphelin de la guerre demande l'asile au palais.",
+    C('Le renvoyer',E(0,0,0,-5)), C('L\'adopter',E(0,0,-5,10))),
+  K('secheresse','Paysans','🏜️',"Trois mois sans pluie. Les puits s'assèchent.",
+    C('Rationner',E(0,0,0,-10)), C('Appeler la pluie',E(-10,0,0,10))),
+  K('inondation','Meunier','🌊',"Les rivières débordent et noient les récoltes.",
+    C('Ouvrir des digues',E(0,-5,-10,5)), C('Prier',E(5,0,0,-10))),
+  K('hiver_noir','Voyante','❄️',"Un hiver noir s'annonce : le soleil ne montera plus.",
+    C('Stocker du bois',E(0,0,-10,5)), C('Brûler les réserves de magie',E(-15,0,0,10))),
+  K('aurore_cendres','Mage','🌌',"Une aurore de cendres illumine les Abysses.",
+    C('La fuir',E(0,0,0,-5)), C('L\'étudier',E(10,0,-5,0,5))),
+  K('eclipse','Astrologue','🌑',"Une éclipse totale terrifie le peuple.",
+    C('Rassurer le peuple',E(0,0,-5,5)), C('Y voir un présage',E(5,0,0,-5,5))),
+  K('grele','Paysan','🌩️',"Une grêle de glace noire détruit les toits.",
+    C('Reconstruire',E(0,0,-15,5)), C('Laisser faire',E(0,0,0,-15))),
+  K('abysses_voix','Pêcheur','🌊',"Des voix montent des Abysses chaque nuit.",
+    C('Interdire la côte',E(0,0,-5,-5)), C('Écouter les voix',E(10,0,0,-5,5)), {si:s=>s.turn>=60}),
+  K('abysses_navire','Matelot','🚢',"Un navire fantôme dérive vers votre port.",
+    C('Le couler',E(0,-5,-5)), C('L\'aborder',E(0,-5,15,0,5),[],[],"L'équipage fantôme vous a entraîné par-dessus bord.",.2), {si:s=>s.turn>=70}),
+  K('abysses_porte','Archimage','🌀',"Une porte de corail sort des vagues.",
+    C('La sceller',E(-5,0,-5,5)), C('L\'ouvrir',E(15,0,0,-10,10)), {si:s=>s.turn>=90}),
+  K('abysses_leviathan','Pêcheur','🐙',"Un léviathan dort près de votre rivage.",
+    C('Le laisser dormir',E(0,0,0,-5)), C('Le chasser',E(0,-15,0,0,5),[],[],"Le léviathan a brisé votre flotte et votre royaume avec.",.3), {si:s=>s.turn>=110}),
+  K('abysses_temple','Plongeur','🏛️',"Un temple englouti brille sous l'eau.",
+    C('L\'ignorer',E()), C('Y descendre',E(5,0,10,0,10)), {si:s=>s.turn>=130}),
+  K('abysses_marees','Mage','🌊',"Les marées obéissent à une volonté inconnue.",
+    C('La défier',E(-10,0,0,5)), C('La suivre',E(10,0,0,-5,5)), {si:s=>s.turn>=150}),
+  K('bilan','Chroniqueur','📖',"Votre cour vous demande le bilan de ces années.",
+    C('Être honnête',E(0,0,0,5)), C('Embellir',E(0,0,5,-5)), {si:s=>s.turn>=150}),
+  K('testament','Chancelier','📜',"Le chancelier vous presse de rédiger votre testament.",
+    C('Le rédiger',E(0,0,-5,5)), C('Refuser',E(0,0,0,-5)), {si:s=>s.turn>=100}),
+  K('veillee','Général','🕯️',"La veillée d'armes précède la dernière bataille.",
+    C('Haranguer les troupes',E(0,10,0,-5)), C('Prier en silence',E(5,0,0,5)), {si:s=>s.turn>=330}),
+  K('dernier_conseil','Conseil','👥',"Le dernier conseil se réunit avant l'assaut du Démon.",
+    C('Tout miser sur l\'armée',E(-10,15)), C('Tout miser sur la magie',E(15,-10)), {si:s=>s.turn>=335}),
+  K('lettre_demon','Messager','✉️',"Le Démon vous écrit : « Rendez-vous, et vos enfants vivront. »",
+    C('Brûler la lettre',E(0,5,0,5,5)), C('La lire en entier',E(-5,0,0,-5,10)), {si:s=>s.turn>=340}),
+  K('adieux','Votre cour','🥀',"À la veille de la bataille, chacun vient vous faire ses adieux.",
+    C('Les rassurer',E(0,0,0,5)), C('Rester muet',E(0,5,0,-5)), {si:s=>s.turn>=345}),
+  K('complot_veyron','Archimage Veyron','🧙',"Veyron sourit trop : un sort de mort dort dans sa manche.",
+    C('Le faire arrêter',E(-15,0,0,-5)), C('Feindre de ne rien voir',E(0,0,0,0),[],[],"Veyron, rancunier, vous a foudroyé en plein conseil.",.6), {si:s=>s.comp.veyron<=25 && !s.dead.veyron}),
+  K('complot_kaldrek','Général Kaldrek','🛡️',"Kaldrek réunit ses officiers à minuit.",
+    C('Le destituer',E(0,-15,0,-5)), C('Le rassurer',E(0,0,0,0),[],[],"Kaldrek vous a fait poignarder par ses officiers.",.6), {si:s=>s.comp.kaldrek<=25 && !s.dead.kaldrek}),
+  K('complot_conjoint','Votre conjoint','🗡️',"Votre conjoint rôde la nuit près de vos appartements.",
+    C('L\'enfermer',E(0,0,0,-10)), C('Dormir paisiblement',E(),[],[],"Votre conjoint, trahi trop longtemps, a mis fin à votre règne.",.6), {si:s=>!!s.conjoint && s.comp.conjoint<=20 && !s.dead.conjoint}),
+  K('grande_purge','Grand Inquisiteur','⚖️',"Je propose de purger le royaume de l'une de ses plaies.",
+    C('Purger la secte et les mages',E(-10,0,0,-5)), C('Purger nobles et guildes',E(0,0,5,-5)), {si:s=>s.turn>=80}),
+  K('carte_maudite','Colporteur','🃏',"Un jeu de cartes d'os, vieux comme le Démon. Il se vend très cher.",
+    C('Refuser',E()), C('L\'acheter',E(5,0,-10,0,5)), {si:s=>s.turn>=60}),
+  K('chien_os','Chien du Roi','🐕',"Wouf ? (Il veut un os… ou votre trône.)", C('Non',E(0,0,0,-5)), C('Oui',E(0,0,-5,5))),
+  K('chien_promenade','Chien du Roi','🐕',"Wouf wouf ! (Une promenade ? En plein conseil ?)", C('Non',E(0,0,0,-5)), C('Oui',E(0,-5,0,10))),
+  K('chien_trone','Chien du Roi','🐕',"Wouf. (Il est assis sur votre trône.)", C('Le laisser',E(0,0,0,5)), C('Le chasser',E(0,0,0,-5))),
+  K('squelette_1','Squelette Conseiller','💀',"Sire, j'ai une idée : mourir moins. Mauvaise idée, n'est-ce pas ?", C('Non',E(0,0,0,-5)), C('Oui',E(5,0,0,5))),
+  K('squelette_2','Squelette Conseiller','💀',"Je conseille toujours de fermer les yeux et de tendre la main.", C('Fermer les yeux',E(0,0,-5,-5)), C('Tendre la main',E(0,0,5,-5))),
+  K('squelette_3','Squelette Conseiller','💀',"J'étais roi avant vous. Voulez-vous mon conseil ?", C('Non',E()), C('Oui',E(5,0,-5,0,5))),
+  K('fantome_1','Fantôme moqueur','👻',"Hou hou ! Vous avez l'air d'un roi qui va mourir bientôt.", C('Le chasser',E(-5)), C('Rire avec lui',E(0,0,0,5))),
+  K('fantome_2','Fantôme moqueur','👻',"Je hante votre bibliothèque. Vous n'y lisez rien, de toute façon.", C('Ignorer',E(0,0,0,-3)), C('Lire un livre',E(5,0,0,0,3))),
+  K('bouffon_1','Bouffon du Roi','🤡',"Pourquoi le roi traverse-t-il la salle ? Pour fuir ses courtisans !", C('Le fouetter',E(0,0,0,-5)), C('Rire',E(0,0,0,5))),
+  K('bouffon_2','Bouffon du Roi','🤡',"Je sais imiter le roi : je ne fais rien et je gouverne.", C('Le renvoyer',E(0,0,5,-3)), C('Applaudir',E(0,0,-5,5))),
+  K('bouffon_3','Bouffon du Roi','🤡',"Un duel de blagues ? Le perdant est pendu.",
+    C('Refuser',E(0,0,0,-5)), C('Accepter',E(0,0,0,10),[],[],"Le bouffon a mieux joué : vous avez été pendu à votre propre plaisanterie.",.3)),
+  K('mirages_1','Marchand de mirages','🔮',"Une oasis garantie dans votre royaume ! (Garantie : trois secondes.)", C('Refuser',E()), C('Acheter',E(0,0,-15,5))),
+  K('mirages_2','Marchand de mirages','🔮',"Cette potion rend invincible. Je l'ai testée sur mon cousin.",
+    C('Refuser',E()), C('Boire',E(10,10,-5),[],[],"La potion vous a fait croire que vous voliez. Vous aviez tort.",.25)),
+  K('cochon_1','Cochon royal','🐖',"Groin ! (Il veut plus d'or et moins de citoyens.)", C('Le nourrir',E(0,0,-5,-5)), C('Le caresser',E(0,0,0,5))),
+  K('cochon_2','Cochon royal','🐖',"Le cochon royal a avalé votre sceptre.", C('Le faire cracher',E(0,0,-5)), C('Attendre',E(0,0,0,-5))),
+  K('banquet','Cuisinier','🍖',"Un banquet de vingt plats pour fêter votre gloire !",
+    C("Un seul plat",E(0,0,5,-5)), C('Tout goûter',E(0,0,-10,10),[],[],"Indigestion royale lors du banquet : vous êtes mort de gloutonnerie.",.25)),
+  K('barde','Barde','🎻',"J'ai composé une ballade sur votre règne. Elle dure six heures.",
+    C('Refuser',E(0,0,0,-3)), C('Écouter',E(0,0,0,5),[],[],"Vous êtes mort d'ennui pendant la ballade.",.15)),
+  K('justice_injuste','Juge','⚖️',"Un voleur de pain contre un duc qui a volé un village. Qui pendre ?", C('Le voleur',E(0,0,0,-10)), C('Le duc',E(0,-5,0,10))),
+  K('impot_injuste','Intendant','💰',"Les pauvres paient déjà tout. Taxons-les davantage ?", C('Non',E(0,0,-5,5)), C('Oui',E(0,0,15,-10))),
+  K('noble_ivre','Duc ivre','🍷',"Le duc a insulté votre mère, votre cheval et votre perruque.", C('Le pendre',E(0,-5,0,5)), C('Rire',E(0,5,0,-5))),
+  K('crapaud','Crapaud','🐸',"Ce crapaud est un roi déchu qui demande l'asile.", C("L'écraser",E(0,0,0,-3)), C("L'accueillir",E(5,0,-5))),
+  K('mouton_ministre','Mouton','🐑',"Bêê ! (Votre nouveau ministre des finances.)", C('Le renvoyer',E(0,0,0,-3)), C('Le nommer',E(0,0,10,-5))),
+  K('miroir','Miroir parlant','🪞',"Le miroir dit que vous n'êtes pas le plus beau du royaume.", C('Le briser',E(-5,0,0,-3)), C('Lui donner raison',E(0,0,0,5))),
+  K('chaise','Menuisier','🪑',"Le trône a un pied qui bouge. Le faire réparer ?",
+    C('Ignorer',E(),[],[],"Le trône s'est effondré sous vous : mort par chute royale.",.15), C('Réparer',E(0,0,-5))),
+  K('gouteur','Goûteur','🧪',"Le goûteur est mort après avoir goûté votre soupe.",
+    C('Changer de cuisinier',E(0,0,-5)), C('Manger quand même',E(),[],[],"La soupe était empoisonnée : le goûteur n'avait pas menti.",.5)),
+  K('abeilles','Apiculteur','🐝',"Des abeilles ont colonisé votre perruque.",
+    C('La garder',E(0,0,0,5),[],[],"Les abeilles de votre perruque ont mal pris la nouvelle.",.15), C('La jeter',E(0,0,0,-5))),
+  K('tonneau','Marchand','🛢️',"Un tonneau de vin ou une caisse d'or ? Choisissez.", C('Le vin',E(0,0,0,10)), C("L'or",E(0,0,10,-5))),
+  K('poule','Poule','🐔',"Cot ? (Elle prétend être l'héritière du trône.)", C('La rôtir',E(0,0,0,-5)), C('La couronner',E(0,0,0,10))),
+  K('mort_visite','La Mort','⚰️',"La Mort passe prendre le thé. Elle dit que c'est la dernière fois.",
+    C('Refuser le thé',E(0,0,0,0,5)), C('Boire le thé',E(5,0,0,0,5),[],[],"La Mort a insisté : vous l'avez suivie jusqu'au bout.",.2)),
+  K('pigeon','Pigeon voyageur','🕊️',"Une lettre : « Désolé, mauvaise adresse. »", C('La lire',E()), C('Manger le pigeon',E(0,0,0,-5))),
+  K('chat_noir','Chat noir','🐈‍⬛',"Miaou. (Il veut être chancelier.)", C('Refuser',E(0,0,0,-3)), C('Le nommer',E(5,0,0,3))),
+  K('armure_vide','Armure vide','🛡️',"Cette armure vous suit depuis trois jours. Personne n'est dedans.", C("L'ignorer",E(0,5)), C('Lui parler',E(0,0,0,0,3))),
+  K('enigme_50','Sphinx des Cendres','🦁',"Qu'est-ce qui meurt à chaque règne et renaît à chaque couronne ?", C('La mémoire',E(0,0,0,0,5)), C('Le roi',E(5,0,0,0,10)), {spe:1}),
+  K('enigme_100','La Mort','⚰️',"Pourquoi te ramènerais-je encore, roi ?", C('Par ennui',E(0,0,0,0,5)), C('Par pacte',E(0,0,0,0,10)), {spe:1}),
+  K('enigme_150',"L'Oubli",'🌫️',"Que préfères-tu perdre : un souvenir, ou un royaume ?", C('Un souvenir',E(0,0,0,-5,5)), C('Un royaume',E(0,0,-10,0,5)), {spe:1}),
+  K('enigme_200','Le Premier Roi','👑',"Qui a signé le pacte : toi, ou ton ancêtre ?", C('Mon ancêtre',E(0,0,0,0,10)), C('Moi',E(0,0,0,0,5)), {spe:1}),
+  K('enigme_250','Miroir des Abysses','🪞',"Quel est le vrai nom du Démon ?", C('Celui que l\'on tait',E(0,0,0,0,10)), C('Le mien',E(-5,0,0,0,5)), {spe:1}),
+  K('enigme_300',"Ombre de la Lame",'⚔️',"Où dort la Lame sacrée ?", C('Dans le feu',E(0,0,0,0,10)), C('Dans le sang',E(0,5,0,0,10)), {spe:1}),
+  K('annonce_guerre','Messager','📯',"Le Démon des cendres s'éveille. Il marchera sur le royaume dans dix tours !",
+    C('Mobiliser',E(0,15,-10),['demon_annonce']), C('Armer les mages',E(15,0,-10),['demon_annonce']), {spe:1}),
+  K('guerre_finale','Le Démon','😈',"Le Démon des cendres se dresse devant vous. Frappez !",
+    C('Brandir la lame sacrée',E(0,-10)), C('Libérer la magie',E(-10)), {spe:1})
+];
+const byId = id => CARDS.find(c => c.id === id);
+
+/* Portraits du manga : "Nom du personnage": "fichier.png" (même dossier que index.html) */
+const PORTRAITS = {};
+
+const POWERS = [
+  {nom:'Sursis', d:'Remet à 50 les jauges proches de la mort (sous 20 ou au-dessus de 80).',
+    cant:s => G.some(g => s[g] < 20 || s[g] > 80) ? '' : "Aucune jauge n'est en danger : le Sursis serait gaspillé.",
+    f:s => G.forEach(g => { if (s[g] < 20 || s[g] > 80) s[g] = 50; })},
+  {nom:'Bénédiction', d:"+10 à chaque jauge (plafond 90). Une jauge gelée par la Marque n'en profite pas.",
+    cant:s => { const t = G.filter(g => s[g] < 90 && !isFrozen(s, g)); return t.length ? '' : (G.some(g => isFrozen(s, g)) ? 'La Marque des Cendres bloque la seule jauge qui pouvait en profiter.' : 'Toutes les jauges sont déjà au plafond (90).'); },
+    f:s => G.forEach(g => { if (!isFrozen(s, g)) s[g] = Math.min(90, s[g] + 10); })},
+  {nom:'Prescience', d:'+10 savoir contre le Démon.', cant:s => s.quete >= 100 ? 'Le savoir est déjà au maximum.' : '', f:s => { s.quete = Math.min(100, s.quete + 10); }}
+];
+const isFrozen = (s, g) => !!(s.marque && s.marque.t > 0 && s.marque.g === g && s.marque.mode === 'gele');
+
+let muted = false, ac = null;
+function beep(f, d = .12, type = 'triangle', to = f){
+  if (muted) return;
+  try {
+    ac = ac || new AudioContext();
+    const o = ac.createOscillator(), v = ac.createGain();
+    o.type = type; o.frequency.value = f; v.gain.value = .08;
+    if (to !== f) o.frequency.linearRampToValueAtTime(to, ac.currentTime + d);
+    o.connect(v); v.connect(ac.destination);
+    o.start(); o.stop(ac.currentTime + d);
+    if (f < 200 && navigator.vibrate) navigator.vibrate(60);
+  } catch (e) {}
+}
+
+const enfAge = s => s.turn - s.enfant.ne;
+
+const NARR = {
+  archimage_01:["Les mages quittent la salle en silence.","Les flammes de la tour brûlent toute la nuit."],
+  archimage_02:["Le sceau tient… pour l'instant.","Un rire résonne sous la tour."],
+  general_01:["Le général serre les dents et salue.","Les tambours de recrutement battent dans les villages."],
+  marchand_01:["Le marchand crache et quitte la cour.","Les reliques murmurent dans leur coffre."],
+  sorciere_01:["La sorcière rit : « Vous le regretterez. »","Les champs verdissent d'un vert trop vif."],
+  alliance_est:["Le duc quitte la salle, offensé.","Les cloches de l'Est sonnent vos noces."],
+  alliance_ouest:["La marchande hausse les épaules.","Les ports s'ouvrent à votre nom."],
+  mariage_amour:["Vous détournez le regard du roturier.","Le peuple chante sous vos fenêtres."],
+  amante_01:["Vous repoussez la main. Pour l'instant.","Une porte dérobée, une nuit, un secret."],
+  scandale:["La cour feint de vous croire.","Un cœur se brise dans l'ombre."],
+  heros:["Le jeune guerrier baisse la tête.","Le jeune guerrier s'éloigne vers l'entraînement, le regard dur."],
+  forgeron:["Le feu de la forge s'éteint.","Le marteau frappe jour et nuit."],
+  pacte:["L'émissaire sourit : « Nous nous reverrons. »","L'or coule, mais quelque chose s'éteint en vous."],
+  enfant:["Les cloches annoncent une naissance.","Le médecin jure de garder le silence."],
+  creature_01:["Les lames brillent sous la lune.","La magie apaise la bête, un temps."],
+  annonce_guerre:["Le royaume retient son souffle.","Les mages tracent des runes de garde."],
+  guerre_finale:["Le Démon rugit et les cendres tombent.","Le ciel se déchire."]
+};
+const CHAIN = {
+  'heros:droite':[{id:'heros_02',delai:8}],
+  'forgeron:droite':[{id:'forgeron_02',delai:6}],
+  'pacte:gauche':[{id:'pacte_02',delai:6}],
+  'alliance_est:droite':[{id:'noces',delai:2}],
+  'alliance_ouest:droite':[{id:'noces',delai:2}],
+  'mariage_amour:droite':[{id:'noces',delai:2}],
+  'archimage_02:droite':[{id:'archimage_03',delai:7}]
+};
+const ACH = [
+  ['marie',"Cœur d'alliance",'Se marier',s=>!!s.conjoint],
+  ['amants','Liaisons dangereuses','Avoir une amante',s=>!!s.amante],
+  ['terres','Seigneur des terres','Posséder 3 terres',s=>s.terres>=3],
+  ['releve','La relève','Avoir un enfant',s=>!!s.enfant],
+  ['savoir','Érudit du Démon','Savoir à 50',s=>s.quete>=50],
+  ['dynastie','Dynastie','Atteindre le 3e règne',s=>s.reign>=3],
+  ['long','Règne long','Régner 25 tours',s=>s.turn-s.reignStart>=25],
+  ['pouvoir','Magie interdite','Utiliser un pouvoir',s=>s.pouvoir.used],
+  ['mi','Mi-chemin','Atteindre le tour 175',s=>s.turn>=175],
+  ['vic','Tueur de Démon','Vaincre le Démon',null],
+  ['vic_magie','Voie des arcanes','Victoire par la magie',null],
+  ['vic_armes','Voie du fer','Victoire par les armes',null],
+  ['vic_paix','Voie du peuple','Victoire pacifique',null]
+];
+const gAch = () => { try { return JSON.parse(localStorage.getItem('royaume_v1_ach')) || []; } catch (e) { return []; } };
+function unlock(id){
+  const a = gAch();
+  if (a.includes(id)) return;
+  a.push(id);
+  try { localStorage.setItem('royaume_v1_ach', JSON.stringify(a)); } catch (e) {}
+  const x = ACH.find(z => z[0] === id);
+  showTrophy(x);
+  S.journal.push({an: 400 + S.turn, t: '🏆 ' + x[1]});
+}
+const checkAch = () => ACH.forEach(a => { if (a[3] && a[3](S)) unlock(a[0]); });
+
+function sfx(c){
+  const p = c.personnage + ' ' + c.id;
+  if (/amant|admirateur|amour|conjoint/i.test(p)) { beep(900, .06); setTimeout(() => beep(1250, .1), 90); }
+  else if (/démon|pacte|guerre|presage/i.test(p)) beep(70, .5, 'sawtooth');
+  else if (/noces|alliance/i.test(p)) { beep(660, .15); setTimeout(() => beep(880, .25), 160); }
+  else if (/général|capitaine|chevalier|guerrier|frontiere|deserteurs|contrebandier|taverne/i.test(p)) beep(140, .18, 'square');
+  else if (/mage|sorci|apprenti|voyante|grimoire|biblioth|pèlerin|ermite/i.test(p)) beep(300, .35, 'sine', 900);
+  else if (/enfant|médecin/i.test(p)) { beep(520, .12); setTimeout(() => beep(660, .12), 130); }
+  else if (/marchand|taxe|trésor|intendant|mine|rival/i.test(p)) { beep(1000, .05); setTimeout(() => beep(1400, .07), 70); }
+  else beep(330, .05);
+}
+
+const ST = {
+  maudit:  {ico:'👿', nom:'Maudit', t:12, msg:'Vous êtes maudit : toutes vos pertes sont aggravées de moitié.'},
+  fascine: {ico:'💫', nom:'Peuple fasciné', t:8, floor:['citoyens', 30], msg:'Le peuple est fasciné : la barre des citoyens ne peut plus tomber sous 30.'},
+  protege: {ico:'🛡️', nom:'Armée loyale', t:8, floor:['armee', 30], msg:"Votre armée vous est loyale : sa barre ne tombera plus sous 30."},
+  eveille: {ico:'🔮', nom:'Magie éveillée', t:8, floor:['magie', 30], msg:"La magie s'éveille : sa barre ne tombera plus sous 30."}
+};
+const GRANT = {
+  'pacte:droite':['maudit'],
+  'alliance_est:droite':['fascine'], 'alliance_ouest:droite':['fascine'], 'mariage_amour:droite':['fascine'],
+  'noces:droite':['fascine'], 'lune_de_miel:gauche':['fascine'],
+  'sorciere_01:droite':['eveille'], 'apprenti:droite':['eveille'],
+  'forgeron_02:droite':['protege'], 'bal:droite':['protege'], 'enfant_adulte:gauche':['protege']
+};
+function grant(id){
+  const x = S.statuts.find(z => z.id === id);
+  if (x) x.t = ST[id].t; else S.statuts.push({id, t:ST[id].t});
+  $('#narr').textContent = ($('#narr').textContent + ' ' + ST[id].msg).trim();
+  S.journal.push({an: 400 + S.turn, t: ST[id].ico + ' ' + ST[id].msg});
+}
+Object.assign(CHAIN, {
+  'pacte:droite':[{id:'exorcisme', delai:6}],
+  'noces:droite':[{id:'lune_de_miel', delai:3}],
+  'noces:gauche':[{id:'lune_de_miel', delai:3}]
+});
+Object.assign(NARR, {
+  pacte:["L'émissaire sourit : « Nous nous reverrons. »","Une marque noire apparaît sur votre main."],
+  noces:["Les cloches sonnent, mais le peuple murmure.","La foule scande vos noms jusqu'à l'aube."],
+  lune_de_miel:["Le royaume vous attend, impatient.","Vous quittez le château, enfin libres."],
+  exorcisme:["La marque noire reste sur votre main.","La marque se dissout dans la lumière."],
+  crypte_piege:["Les gravats retombent dans un grondement.","La crypte est scellée pour toujours."],
+  crypte_coffre:["Les soldats survivants évitent votre regard.","Les soldats chantent votre générosité."],
+  crypte_gloire:["L'épée vibre dans votre main.","Le parchemin murmure le vrai nom du Démon."],
+  crypte_tresor:["Le tombeau se referme derrière vous.","L'offrande brûle d'une lueur bleue."]
+});
+
+const echoId = s => s.flags.includes('cr_cupide') && s.flags.includes('cr_soldats') ? 'echo_vengeance'
+  : s.flags.includes('cr_parchemin') ? 'echo_demon' : s.flags.includes('cr_offrande') ? 'echo_spectre' : 'echo_epee';
+
+const SETF = {
+  'crypte_1:gauche':['cr_seul'], 'crypte_1:droite':['cr_soldats'], 'crypte_2a:gauche':['cr_prudent'],
+  'crypte_coffre:droite':['cr_cupide'], 'crypte_tresor:gauche':['cr_cupide'], 'crypte_tresor:droite':['cr_offrande'],
+  'crypte_gloire:gauche':['cr_epee'], 'crypte_gloire:droite':['cr_parchemin'],
+  'noces:droite':['noces_fastes'], 'noces:gauche':['noces_sobres']
+};
+const MORT = {
+  'crypte_2a:droite':["Une dalle s'ouvre : vous chutez dans un lit d'ossements.", .5],
+  'crypte_3:gauche':["Le gardien vous a transpercé de sa lame d'os.", .3],
+  'chevalier:droite':["Le chevalier vous a embroché lors du duel.", .25],
+  'sorciere_01:droite':["Le sacrifice a mal tourné : la sorcière vous a pris pour offrande.", .15],
+  'marchand_01:droite':["La relique maudite vous a rongé de l'intérieur.", .2],
+  'apprenti:droite':["La foudre de l'apprenti vous a frappé en plein cœur.", .2],
+  'mendiant:droite':["Le mendiant était un assassin : sa lame était empoisonnée.", .15],
+  'espion_01:droite':["Le noble arrêté avait des alliés : une flèche vous a trouvé.", .15],
+  'creature_01:gauche':["La créature vous a dévoré.", .35]
+};
+Object.assign(CHAIN, {
+  'crypte_gloire:gauche':[{id:'crypte_sarcophage',delai:0}], 'crypte_gloire:droite':[{id:'crypte_sarcophage',delai:0}],
+  'crypte_tresor:gauche':[{id:'crypte_sarcophage',delai:0}], 'crypte_tresor:droite':[{id:'crypte_sarcophage',delai:0}],
+  'crypte_coffre:gauche':[{id:'crypte_sortie',delai:0}], 'crypte_coffre:droite':[{id:'crypte_sortie',delai:0}],
+  'lune_de_miel:gauche':[{id:'belle_famille',delai:10}], 'lune_de_miel:droite':[{id:'belle_famille',delai:10}],
+  'amante_01:droite':[{id:'amante_chantage',delai:12}],
+  'general_01:droite':[{id:'milice_revolte',delai:15}], 'taxe:droite':[{id:'taxe_revolte',delai:12}],
+  'mine:droite':[{id:'mine_hante',delai:8}], 'bourreau:gauche':[{id:'bourreau_fantome',delai:10}]
+});
+
+function tone(f, d, type = 'sine', to = f, vib = 0, vol = .1){
+  if (muted) return;
+  try {
+    ac = ac || new AudioContext();
+    const t = ac.currentTime, o = ac.createOscillator(), v = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (to !== f) o.frequency.linearRampToValueAtTime(to, t + d);
+    if (vib) { const l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = 28; lg.gain.value = vib; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + d); }
+    v.gain.setValueAtTime(vol, t); v.gain.linearRampToValueAtTime(0, t + d);
+    o.connect(v); v.connect(ac.destination); o.start(t); o.stop(t + d);
+  } catch (e) {}
+}
+function noise(d, fq = 1000, vol = .12){
+  if (muted) return;
+  try {
+    ac = ac || new AudioContext();
+    const n = Math.floor(ac.sampleRate * d), b = ac.createBuffer(1, n, ac.sampleRate), x = b.getChannelData(0);
+    for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), v = ac.createGain();
+    s.buffer = b; fl.type = 'lowpass'; fl.frequency.value = fq; v.gain.value = vol;
+    s.connect(fl); fl.connect(v); v.connect(ac.destination); s.start();
+  } catch (e) {}
+}
+const later = (fn, ms) => setTimeout(fn, ms);
+const SOUNDS = {
+  bleat: () => tone(420, .45, 'sawtooth', 330, 45, .07),
+  roar: () => { tone(110, .8, 'sawtooth', 45, 12, .12); noise(.7, 400); },
+  howl: () => { tone(300, .5, 'sine', 720); later(() => tone(720, .6, 'sine', 330), 480); },
+  clop: () => [0, 160, 320, 480].forEach(ms => later(() => noise(.06, 500, .2), ms)),
+  bell: () => { tone(880, .6); tone(1320, .6, 'sine', 1320, 0, .05); },
+  coin: () => { tone(1500, .08, 'square', 1500, 0, .04); later(() => tone(2000, .12, 'square', 2000, 0, .04), 80); },
+  kiss: () => { tone(900, .06); later(() => tone(1250, .1), 90); },
+  magic: () => { tone(300, .5, 'sine', 1300); later(() => tone(1600, .25, 'triangle', 2000, 0, .05), 350); },
+  clang: () => { noise(.12, 4000, .15); tone(1800, .18, 'square', 1400, 0, .04); },
+  thunder: () => noise(.9, 180, .3),
+  baby: () => tone(700, .35, 'sine', 520, 30),
+  demon: () => { tone(70, .9, 'sawtooth', 55, 8, .13); noise(.8, 250); },
+  fire: () => noise(.6, 2500, .15),
+  hammer: () => [0, 200, 400].forEach(ms => later(() => tone(220, .1, 'square', 180, 0, .07), ms)),
+  ghost: () => tone(160, .9, 'sine', 110, 20, .1),
+  bones: () => [0, 90, 180, 300].forEach(ms => later(() => noise(.05, 3000, .15), ms)),
+  tick: () => tone(330, .05)
+};
+const SND = {
+  dragon:['bleat','roar'], recolte:'bleat', paysan:'bleat', chevalier:'clop', presage_2:'clop', heritage_noble:'clop', frontiere:'howl', ermite:'howl',
+  tresor:'coin', taxe:'coin', marchand_01:'coin', mendiant:'coin', contrebandier:'coin', rival:'coin', crypte_coffre:'coin', pret_01:'coin', pret_02:'coin',
+  creature_01:'roar', heros_03:'roar', guerre_finale:['demon','roar'], pacte:'demon', pacte_02:'demon', annonce_guerre:'demon', echo_demon:'demon',
+  forgeron:'hammer', forgeron_02:'hammer', mine:'hammer', mine_hante:'ghost', enfant:'baby', enfant_jeux:'baby', orphelins:'baby',
+  noces:'bell', festival:'bell', bal:'bell', pelerins:'bell', tribunal:'bell', alliance_est:'bell', alliance_ouest:'bell', heritage_alliance:'bell', belle_famille:'bell',
+  mariage_amour:'kiss', amante_01:'kiss', amante_jalouse:'kiss', lune_de_miel:'kiss', amante_chantage:'kiss',
+  catastrophe:'thunder', seisme:'thunder', presage_1:'thunder', apprenti:'fire', inquisition:'fire', bibliotheque:'fire', milice_revolte:'fire', taxe_revolte:'fire',
+  crypte_1:'ghost', crypte_2a:'bones', crypte_2b:'bones', crypte_3:'bones', crypte_piege:'thunder', crypte_gloire:'clang', crypte_tresor:'magic', crypte_sarcophage:'bones',
+  crypte_sortie:'tick', echo_vengeance:'clang', echo_spectre:'ghost', echo_epee:'clang', peste:'ghost', prophetie:'ghost', espion_01:'ghost', bourreau:'ghost',
+  bourreau_fantome:'ghost', conjoint_trahison:'ghost', maldrek_01:'ghost', maldrek_trahison:'clang', zareth_01:'magic', zareth_02:'ghost', pret_03:'clang',
+  general_01:'clang', deserteurs:'clang', noble_02:'clang', taverne:'clang', heros:'clang', heros_02:'clang'
+};
+function play(c){
+  let k = SND[c.id];
+  if (!k) k = /amant|conjoint/i.test(c.personnage) ? 'kiss' : /mage|sorci|archi|voyante/i.test(c.personnage) ? 'magic' : 'tick';
+  [].concat(k).forEach((s, i) => later(SOUNDS[s], i * 700));
+}
+
+/* Alignement du royaume : carte:choix -> variations */
+const AL = {
+  'archimage_01:droite':{magie:2}, 'archimage_01:gauche':{militaire:1}, 'general_01:droite':{militaire:2}, 'general_01:gauche':{magie:1},
+  'sorciere_01:droite':{magie:1, doctrine:-1}, 'conseil:droite':{magie:2, nobles:-1}, 'conseil:gauche':{nobles:1},
+  'inquisition:droite':{doctrine:2, magie:-2}, 'inquisition:gauche':{magie:2, doctrine:-1}, 'bal:droite':{nobles:2}, 'bal:gauche':{nobles:-1},
+  'contrebandier:droite':{corruption:2}, 'marchand_01:gauche':{corruption:-1}, 'tribunal:gauche':{nobles:-2}, 'tribunal:droite':{nobles:2, corruption:1},
+  'espion_01:droite':{militaire:1}, 'espion_01:gauche':{nobles:1}, 'deserteurs:droite':{militaire:1}, 'heros:droite':{militaire:2},
+  'forgeron:droite':{militaire:1}, 'pacte:droite':{doctrine:-2, corruption:2}, 'pacte:gauche':{doctrine:2}, 'orphelins:droite':{militaire:1},
+  'bibliotheque:droite':{magie:2}, 'bibliotheque:gauche':{doctrine:1}, 'doctrine:gauche':{doctrine:-2, magie:2}, 'doctrine:droite':{doctrine:2, militaire:2},
+  'guilde_01:droite':{corruption:2}, 'cour_corrompue:droite':{corruption:2}, 'cour_corrompue:gauche':{corruption:-2},
+  'echo_dynastie_2:droite':{nobles:2}, 'faction_nobles:droite':{nobles:2}, 'culte_1:droite':{doctrine:-2}
+};
+/* Échos tardifs : un choix du début revient 50 à 100 tours plus tard */
+Object.assign(CHAIN, {
+  'archimage_01:droite':[{id:'echo_mages_1', delai:70}],
+  'espion_01:gauche':[{id:'echo_dynastie_1', delai:60}],
+  'noble_02:droite':[{id:'echo_dynastie_1', delai:90}],
+  'frontiere:droite':[{id:'echo_voisin_1', delai:80}],
+  'prophetie:droite':[{id:'culte_1', delai:50}],
+  'sorciere_01:droite':[{id:'culte_1', delai:100}]
+});
+Object.assign(NARR, {
+  echo_mages_1:["La Guilde disparaît dans la brume.","Les mages scellent l'accord d'une étoile de cristal."],
+  echo_mages_2:["Les mages quittent le conseil, furieux.","Un siège de verre est dressé près du trône."],
+  echo_dynastie_1:["Le prétendant promet de revenir.","Le prétendant quitte le royaume sous escorte."],
+  echo_dynastie_2:["Les bannières des nobles s'agitent.","Les terres de l'Est changent de mains."],
+  echo_voisin_1:["La paix a un goût de cendres.","Les forges de la frontière rougeoient la nuit."],
+  culte_1:["Les adorateurs se dispersent dans la nuit.","Une flamme noire s'allume dans le temple."],
+  culte_2:["Le dieu oublié se tait. Pour l'instant.","Le condamné crie. Le dieu sourit."],
+  guilde_01:["La Guilde s'efface comme une ombre.","Un contrat est glissé sous votre oreiller."],
+  guilde_03:["Les assassins s'inclinent sans un mot.","Votre allié ne se doute de rien."],
+  grande_peste:["Les portes de la ville se ferment.","La magie guérit, mais le prix se fait sentir."],
+  famine_01:["Le peuple serre les dents.","Les champs verdissent, mais d'un vert étrange."],
+  expedition_retour:["Les voiles blanches apparaissent à l'horizon.","Les marins racontent des terres sans nom."],
+  precepteur:["Le jeune héritier s'exerce à l'épée.","Le jeune héritier lit à la lueur des runes."],
+  presage_3:["Les étoiles s'éteignent.","Les mages sentent le vide approcher."],
+  presage_4:["Les réfugiés affluent à la capitale.","Les remparts sont renforcés jour et nuit."]
+});
+
+/* Nouveaux sons par catégorie */
+Object.assign(SOUNDS, {
+  crystal: () => [1200, 1600, 2100].forEach((f, i) => later(() => tone(f, .35, 'sine', f * 1.5, 0, .05), i * 90)),
+  drums: () => [0, 180, 360].forEach(ms => later(() => { tone(90, .2, 'sine', 50, 0, .25); noise(.08, 300, .2); }, ms)),
+  lute: () => [330, 415, 494].forEach((f, i) => later(() => tone(f, .35, 'triangle', f, 6, .08), i * 120)),
+  whisper: () => noise(.8, 3500, .06),
+  chimes: () => [1568, 1976, 2349].forEach((f, i) => later(() => tone(f, .4, 'sine', f, 0, .04), i * 140)),
+  rumble: () => { tone(55, 1.1, 'sawtooth', 40, 6, .14); noise(1, 150, .2); },
+  waves: () => noise(1, 700, .15)
+});
+const cat = (k, ...ids) => ids.forEach(i => { SND[i] = k; });
+cat('crystal','archimage_01','archimage_02','archimage_03','conseil','sorciere_01','archiviste','grimoire','apprenti','heritage_mages','guerisseuse','exorcisme','zareth_01','crypte_tresor','echo_mages_1','echo_mages_2','doctrine');
+cat(['drums','clang'],'general_01','deserteurs','heros','heros_02','noble_02','taverne','pret_03','echo_vengeance','echo_epee','crypte_gloire','milice_revolte','contrebandier','echo_voisin_1','echo_voisin_2','assassin_cible');
+cat('coin','tresor','taxe','marchand_01','marchand_02','mendiant','rival','pret_01','pret_02','mine','crypte_coffre','expedition_retour');
+cat(['lute','chimes'],'alliance_est','alliance_ouest','noces','festival','bal','tribunal','conjoint_conseil','belle_famille','heritage_alliance','scandale','academie');
+cat(['lute','whisper'],'echo_dynastie_1','echo_dynastie_2','faction_nobles','cour_corrompue','precepteur');
+cat('whisper','guilde_01','guilde_03','espion_voisin');
+cat(['whisper','rumble'],'guilde_02');
+cat('rumble','peste','catastrophe','seisme','presage_1','taxe_revolte','bourreau_fantome','echo_demon','pacte_02','culte_1','culte_2','relique_01','grande_peste','famine_01','famine_02','presage_4');
+cat(['drums','rumble'],'presage_3');
+cat('waves','expedition_01');
+cat(['lute','chimes'],'enfant_adulte');
+cat(['drums','clang'],'enfant_ado');
+cat(['whisper','rumble'],'maldrek_02','maldrek_03');
+cat(['waves','rumble'],'expedition_naufrage');
+
+/* ---------- Coffre d'héritage (persistant entre les parties) ---------- */
+const VKEY = 'royaume_v1_vault';
+const RELICS = {
+  ecaille:  {ico:'🐉', nom:"L'Écaille du Démon", desc:"Une écaille noire, encore chaude. Elle murmure le nom de son ancien porteur.", eff:'Départ : +10 savoir contre le Démon', st:s => { s.quete += 10; }},
+  grimoire: {ico:'📕', nom:'Le Grimoire Interdit', desc:"Ses pages se tournent quand personne ne regarde.", eff:'Départ : +10 magie', st:s => { s.magie += 10; }},
+  amulette: {ico:'🌀', nom:"L'Amulette des Abysses", desc:"Elle bat comme un cœur noyé.", eff:'Vous sauve une fois de la mort par jauge', st:s => { s.amulette = true; }},
+  couronne: {ico:'👑', nom:"La Couronne d'Oubli", desc:"Quiconque la porte est oublié de ses ennemis.", eff:'Départ : +15 argent, +10 citoyens', st:s => { s.argent += 15; s.citoyens += 10; }},
+  perle:    {ico:'🫧', nom:'La Perle des Abysses', desc:"Une larme du monde englouti. Les marées lui obéissent.", eff:'Départ : +10 armée, +5 magie', st:s => { s.armee += 10; s.magie += 5; }},
+  frag1:    {ico:'🗡️', nom:'Fragment de garde', desc:"Un éclat d'acier froid, gravé d'une rune de protection.", eff:'Fragment 1/3 de la Lame sacrée'},
+  frag2:    {ico:'🗡️', nom:'Fragment de lame', desc:"Un éclat tranchant qui chante près de la magie.", eff:'Fragment 2/3 de la Lame sacrée'},
+  frag3:    {ico:'🗡️', nom:'Fragment de pommeau', desc:"Un éclat serti d'une pierre qui n'a pas de nom.", eff:'Fragment 3/3 de la Lame sacrée'},
+  lame:     {ico:'⚔️', nom:'La Lame sacrée', desc:"Forgée de trois vies, elle ne ment jamais.", eff:'Vraie fin : savoir requis réduit à 30. Départ : +15 savoir', st:s => { s.quete += 15; }}
+};
+const loadVault = () => { try { return Object.assign({reliques:[], equipe:null}, JSON.parse(localStorage.getItem(VKEY)) || {}); } catch (e) { return {reliques:[], equipe:null}; } };
+const saveVault = v => { try { localStorage.setItem(VKEY, JSON.stringify(v)); } catch (e) {} };
+const has = id => loadVault().reliques.includes(id);
+function gain(id){
+  const v = loadVault();
+  if (v.reliques.includes(id)) return;
+  v.reliques.push(id); saveVault(v);
+  const r = RELICS[id];
+  $('#narr').textContent = ($('#narr').textContent + ' 🗝️ Relique : ' + r.nom).trim();
+  S.journal.push({an: 400 + S.turn, t: '🗝️ ' + r.nom + ' rejoint le Sanctuaire.'});
+  beep(1040, .15); later(() => beep(1560, .25), 150);
+  if (v.reliques.length >= 5) unlock('reliques');
+}
+function gainFrag(){
+  if (S.fragRun) return;
+  const f = ['frag1','frag2','frag3'].find(x => !has(x));
+  if (!f) return;
+  S.fragRun = true;
+  gain(f);
+}
+const VG = {'heros_03:gauche':'ecaille', 'grimoire:droite':'grimoire', 'crypte_sarcophage:droite':'amulette', 'abysses_2:gauche':'perle', 'forge_lame:droite':'lame'};
+const FG = ['forgeron_02:gauche','forgeron_02:droite','crypte_gloire:gauche','expedition_retour:gauche','heros_03:droite'];
+ACH.push(['vraie_fin','Lame sacrée','Obtenir la vraie fin',null], ['reliques','Collectionneur','Découvrir 5 reliques',null]);
+Object.assign(NARR, {
+  mage_amulette:["Veyron plisse les yeux, méfiant.","Veyron pâlit : l'amulette bat à l'unisson de son bâton."],
+  demon_ecaille:["L'émissaire reprend l'Écaille en grinçant des dents.","L'Écaille brille d'une lueur noire."],
+  forge_lame:["Les fragments restent muets.","La Lame sacrée chante pour la première fois."],
+  fragment_rumeur:["Le vagabond hausse les épaules.","Le vagabond griffonne une carte sur le sol."]
+});
+cat(['crystal','waves'],'mage_amulette','abysses_1','abysses_2');
+cat('rumble','demon_ecaille');
+cat(['whisper','crystal'],'grimoire_vivant');
+cat('whisper','fantome_couronne');
+cat(['drums','clang'],'forge_lame');
+cat('lute','fragment_rumeur');
+
+function openSanct(){
+  const v = loadVault(), n = ['frag1','frag2','frag3'].filter(f => v.reliques.includes(f)).length;
+  $('#sanctQ').textContent = `Méta-quête : la Lame sacrée — fragments ${n}/3${v.reliques.includes('lame') ? ' · Lame forgée : vraie fin possible' : ''}. Relique équipée : ${v.equipe ? RELICS[v.equipe].nom : 'aucune'}.${(v.scars || []).length ? ' Terres maudites : ' + v.scars.join(', ') + '.' : ''}`;
+  $('#sanctL').innerHTML = Object.keys(RELICS).map(id => {
+    const r = RELICS[id];
+    if (!v.reliques.includes(id)) return `<li style="margin:8px 0;opacity:.4">🔒 ??? — relique encore inconnue</li>`;
+    return `<li style="margin:8px 0">${r.ico} <b>${r.nom}</b><br><span class="hint">${r.desc}<br>Effet : ${r.eff}</span>` +
+      (r.st ? `<br><button data-eq="${id}">${v.equipe === id ? '✔ Équipée' : 'Équiper'}</button>` : '') + `</li>`;
+  }).join('');
+  const got = gAch();
+  $('#sanctL').innerHTML += `<li style="margin:12px 0">🏆 Succès ${got.length}/${ACH.length}<br><span class="hint">` +
+    ACH.filter(a => got.includes(a[0])).map(a => a[1]).concat(Array(ACH.length - got.length).fill('???')).join(' · ') + '</span></li>';
+  show('sanct');
+}
+
+/* ---------- Effet papillon : états régionaux, pertes de terres, suites massives ---------- */
+const nx = (k, id, d) => { CHAIN[k] = (CHAIN[k] || []).concat([{id, delai:d}]); };
+const sf = (k, ...f) => { SETF[k] = (SETF[k] || []).concat(f); };
+const al = (k, o) => { AL[k] = Object.assign(AL[k] || {}, o); };
+/* Un état régional actif ronge une jauge tous les N tours, d'un règne à l'autre, jusqu'à ce qu'une carte le résolve */
+const ETAT = {frontiere_en_feu:['armee', 2], routes_fermees:['argent', 3], province_en_revolte:['citoyens', 3], alliance_brisee:['argent', 4]};
+const FX_EXTRA = ({
+  st_perd_terre: s => { if (s.terres > 0) { s.terres--; s.pertes.push({r:2}); } },
+  'st_terre+': s => { s.terres++; s.pertes.pop(); },
+  st_paix: s => { s.flags = s.flags.filter(f => f !== 'frontiere_en_feu' && f !== 'alliance_brisee'); },
+  st_ordre: s => { s.flags = s.flags.filter(f => f !== 'province_en_revolte'); },
+  st_routes: s => { s.flags = s.flags.filter(f => f !== 'routes_fermees'); }
+});
+GRANT['lignee_fou_2:droite'] = ['maudit'];
+
+/* Géopolitique : refuser un traité ou un tribut a des suites lointaines */
+nx('frontiere:droite','guerre_usure',30); nx('frontiere:droite','brigands_01',12); sf('frontiere:droite','frontiere_en_feu','nord_provoque');
+nx('frontiere:gauche','tribut_exige',25); sf('frontiere:gauche','tributaire');
+nx('rival:gauche','guerre_usure',30); nx('rival:gauche','brigands_01',10); sf('rival:gauche','routes_fermees','alliance_brisee');
+nx('rival:droite','guilde_marchands_1',40); sf('rival:droite','dependance_rival');
+nx('taxe:droite','province_revolte_1',45); nx('taxe:gauche','faillite_1',50); sf('taxe:droite','province_en_revolte');
+nx('tribunal:gauche','noblesse_exigence',35); sf('tribunal:gauche','nobles_rancune'); nx('tribunal:droite','cour_corrompue',20);
+nx('famine_01:gauche','province_revolte_1',20); sf('famine_01:gauche','province_en_revolte');
+nx('grande_peste:gauche','peste_noire_1',40); nx('grande_peste:droite','peste_noire_1',60); sf('grande_peste:gauche','routes_fermees');
+nx('bal:droite','faillite_1',60); nx('pret_02:droite','guilde_marchands_1',20);
+nx('espion_01:droite','ambassade_sud',40); nx('alliance_est:gauche','ambassade_sud',25); sf('alliance_est:gauche','alliance_brisee');
+nx('alliance_ouest:gauche','noblesse_exigence',30); nx('mariage_amour:droite','noblesse_exigence',20); sf('mariage_amour:droite','nobles_rancune');
+/* Arc Nord & guerre totale */
+nx('nord_provocation:gauche','nord_ultimatum',35); sf('nord_provocation:gauche','nord_provoque'); sf('nord_provocation:droite','nord_amitie');
+nx('nord_ultimatum:gauche','nord_invasion',25); nx('nord_ultimatum:droite','tribut_exige',20);
+nx('nord_invasion:gauche','nord_siege',15); nx('nord_invasion:droite','nord_siege',15); sf('nord_invasion:droite','province_en_revolte');
+nx('nord_siege:gauche','nord_paix',15); nx('nord_siege:droite','nord_paix',15);
+sf('nord_paix:gauche','frontiere_en_feu'); sf('nord_paix:droite','st_perd_terre','st_paix');
+sf('guerre_usure:gauche','st_paix'); nx('guerre_usure:droite','guerre_usure_2',20); sf('guerre_usure_2:droite','st_perd_terre');
+sf('brigands_01:gauche','st_routes'); nx('brigands_01:droite','brigands_02',15); nx('tribut_exige:droite','nord_invasion',25);
+sf('heritage_nord:gauche','st_paix'); nx('heritage_nord:droite','nord_invasion',40);
+/* Arc Schisme & Ombre */
+['conseil:droite:50','sorciere_01:droite:70','apprenti:droite:60','inquisition:gauche:45','culte_1:droite:30','relique_01:droite:40'].forEach(x => { const [c, s, d] = x.split(':'); nx(c + ':' + s, 'ombre_prophete', +d); });
+nx('inquisition:droite','croisade_peuple',50); sf('inquisition:droite','mages_persecutes');
+sf('ombre_prophete:gauche','prophete_banni'); nx('ombre_prophete:gauche','schisme',40); sf('ombre_prophete:droite','ombre_protegee'); nx('ombre_prophete:droite','ombre_secte',25);
+nx('ombre_secte:gauche','schisme',20); nx('ombre_secte:droite','schisme',35);
+nx('schisme:gauche','croisade_peuple',30); nx('schisme:droite','croisade_peuple',30); sf('schisme:gauche','schisme_fer'); sf('schisme:droite','schisme_ombre');
+nx('croisade_peuple:droite','croisade_fin',15); sf('croisade_fin:droite','province_en_revolte'); sf('ombre_apaisement:droite','temple_ombre');
+/* Arc Dépression & Peste Noire */
+sf('faillite_1:gauche','st_perd_terre'); nx('faillite_1:gauche','guilde_marchands_1',30); sf('faillite_1:droite','dette_guilde'); nx('faillite_1:droite','guilde_marchands_1',20);
+sf('guilde_marchands_1:gauche','routes_fermees'); nx('guilde_marchands_1:gauche','guilde_marchands_2',25); sf('guilde_marchands_1:droite','dette_guilde'); sf('guilde_marchands_2:droite','st_perd_terre');
+nx('peste_noire_1:droite','peste_noire_2',25); sf('peste_noire_2:gauche','mages_persecutes'); sf('peste_noire_2:droite','nobles_rancune');
+nx('peste_noire_2:gauche','reprise',40); nx('peste_noire_2:droite','reprise',40); sf('reprise:gauche','st_ordre'); sf('reprise:droite','st_routes'); sf('vente_domaine:droite','st_perd_terre');
+sf('heritage_guilde:gauche','routes_fermees');
+/* Arc Lignée maudite */
+sf('enfant_jeux:gauche','enfant_belliqueux'); sf('enfant_jeux:droite','enfant_mage'); sf('precepteur:gauche','enfant_belliqueux'); sf('precepteur:droite','enfant_mage');
+sf('enfant_cruel:droite','heritier_tyran'); sf('enfant_fou:droite','heritier_fou');
+nx('lignee_tyran_1:droite','lignee_tyran_2',20); sf('lignee_tyran_2:gauche','province_en_revolte'); nx('lignee_fou_1:droite','lignee_fou_2',20);
+/* Diplomatie ignorée, noblesse, provinces */
+sf('ambassade_sud:gauche','alliance_brisee'); nx('ambassade_sud:gauche','sud_rupture',25); sf('ambassade_sud:droite','alliance_sud');
+nx('sud_rupture:gauche','guerre_usure',20); sf('sud_rupture:droite','st_paix');
+sf('noblesse_exigence:gauche','province_en_revolte'); nx('noblesse_exigence:gauche','province_revolte_1',15); sf('noblesse_exigence:droite','nobles_gras');
+sf('province_revolte_1:gauche','st_ordre'); nx('province_revolte_1:droite','province_revolte_2',20); sf('province_revolte_2:droite','st_perd_terre','st_ordre');
+sf('reconquete:droite','st_terre+'); sf('routes_marchandes:gauche','st_routes'); sf('heritage_province:gauche','st_ordre');
+/* Alignements */
+al('frontiere:droite',{militaire:2}); al('frontiere:gauche',{nobles:-1}); al('rival:gauche',{militaire:1}); al('rival:droite',{corruption:1});
+al('taxe:droite',{nobles:-1, corruption:1}); al('conseil:droite',{magie:2}); al('relique_01:droite',{magie:2, doctrine:-1}); al('apprenti:droite',{magie:2});
+al('enfant_jeux:gauche',{militaire:1}); al('enfant_jeux:droite',{magie:1}); al('famine_01:gauche',{militaire:1}); al('grande_peste:droite',{magie:2});
+al('noblesse_exigence:droite',{nobles:2, corruption:1}); al('schisme:gauche',{doctrine:2}); al('schisme:droite',{doctrine:-2, magie:2});
+al('ombre_prophete:droite',{magie:2, doctrine:-1}); al('faillite_1:droite',{corruption:1}); al('lignee_tyran_1:droite',{militaire:2, nobles:-1});
+
+Object.assign(NARR, {
+  frontiere:["Le seigneur voisin empoche l'or, mais ses yeux brillent.","Les cors de guerre résonnent sur la frontière."],
+  rival:["Le traité est déchiré devant l'ambassadeur.","Les ports s'ouvrent… et les chaînes se referment."],
+  nord_provocation:["Le Nord cache mal sa colère.","Les cols s'ouvrent aux colonnes du Nord."],
+  nord_invasion:["Les cols tombent un à un.","La capitale ferme ses portes."],
+  nord_paix:["La guerre se poursuit dans l'ombre.","Une province change de bannière."],
+  schisme:["Les cloches du Fer sonnent à l'aube.","Les temples de l'Ombre s'illuminent."],
+  croisade_fin:["Le chef de la croisade vous toise.","La foule hurle votre nom."],
+  faillite_1:["Un domaine change de mains.","Les banquiers sourient poliment."],
+  guilde_marchands_2:["Les mercenaires de la Guilde campent à vos portes.","Un titre de propriété est signé avec un tremblement."],
+  peste_noire_1:["Les villes se taisent.","Les bûchers rougeoient jusqu'à l'aube."],
+  noblesse_exigence:["Les ducs quittent la cour sans un salut.","Les ducs lèvent leurs coupes à votre faiblesse."],
+  province_revolte_2:["La province saigne.","Une bannière disparaît de la carte."],
+  enfant_cruel:["L'enfant détourne le regard.","L'enfant sourit, et cela vous glace."],
+  lignee_malediction:["Les murmures se taisent.","Le sceau se fend dans un cri."]
+});
+cat(['drums','clang'],'nord_invasion','nord_siege','guerre_usure','guerre_usure_2','tribut_exige','nord_ultimatum','sud_rupture','reconquete','croisade_peuple','croisade_fin');
+cat('howl','nord_provocation','heritage_nord'); cat('lute','nord_paix','ambassade_sud','noblesse_exigence');
+cat(['clop','clang'],'brigands_01','brigands_02');
+cat('rumble','ombre_prophete','schisme','peste_noire_1','peste_noire_2','lignee_tyran_1','lignee_tyran_2','lignee_fou_1','lignee_fou_2');
+cat('whisper','ombre_secte','enfant_cruel','heritage_clerge'); cat('chimes','ombre_apaisement','reprise','enfant_vertu');
+cat('coin','faillite_1','guilde_marchands_1','guilde_marchands_2','vente_domaine','routes_marchandes','heritage_guilde');
+cat('crystal','enfant_fou'); cat('ghost','lignee_malediction');
+cat('fire','province_revolte_1','province_revolte_2','heritage_province');
+
+/* ---------- Carte du royaume ---------- */
+const RMETA = {nord:['Le Nord','🐺','armee','armée'], capitale:['La Capitale','🏰','citoyens','citoyens'], ouest:["L'Ouest",'🌾','argent','argent'], abysses:['Les Abysses','🌊','magie','magie']};
+const REGF = {nord:'frontiere_en_feu', ouest:'province_en_revolte', capitale:'routes_fermees', abysses:'culte_oublie'};
+const newReg = () => ({nord:{loy:60,f:0,lost:0}, capitale:{loy:70,f:0,lost:0}, ouest:{loy:60,f:0,lost:0}, abysses:{loy:40,f:0,lost:0}});
+function tickRegions(){
+  microCrise();
+  for (const r in S.reg) {
+    const x = S.reg[r], g = RMETA[r][2];
+    if (x.lost) continue;
+    x.loy = Math.max(0, Math.min(100, x.loy + (S.flags.includes(REGF[r]) ? (x.f ? -1 : -3) : (x.f ? 1 : 0))));
+    if (x.loy >= 50) S[g] = Math.min(100, S[g] + 1); else if (x.loy < 25) S[g] = Math.max(0, S[g] - 1);
+    if (x.loy <= 0) {
+      x.lost = 1; FX.st_perd_terre(S); S.front = Math.min(100, S.front + 6);
+      $('#narr').textContent = `⚠️ ${RMETA[r][0]} est perdue !`;
+      S.journal.push({an: 400 + S.turn, t: `⚠️ ${RMETA[r][0]} est perdue.`});
+    }
+  }
+}
+
+/* ---------- Compagnons : affection et sauvetage / trahison ---------- */
+const AF = {};
+const af = (k, o) => { AF[k] = Object.assign(AF[k] || {}, o); };
+af('archimage_01:droite',{veyron:10}); af('archimage_01:gauche',{veyron:-10}); af('conseil:droite',{veyron:8, kaldrek:-5}); af('conseil:gauche',{veyron:-6, kaldrek:4});
+af('general_01:droite',{kaldrek:10}); af('general_01:gauche',{kaldrek:-8}); af('deserteurs:droite',{kaldrek:5}); af('heros:droite',{kaldrek:5});
+af('forgeron_02:droite',{kaldrek:8}); af('exorcisme:droite',{veyron:8}); af('mage_amulette:droite',{veyron:10}); af('inquisition:droite',{veyron:-12});
+af('inquisition:gauche',{veyron:8}); af('frontiere:droite',{kaldrek:6}); af('frontiere:gauche',{kaldrek:-6}); af('guerre_usure:droite',{kaldrek:-8});
+af('conjoint_conseil:gauche',{conjoint:8}); af('conjoint_conseil:droite',{conjoint:-8}); af('belle_famille:gauche',{conjoint:5}); af('belle_famille:droite',{conjoint:-8});
+af('amante_01:droite',{conjoint:-12}); af('scandale:gauche',{conjoint:-6}); af('scandale:droite',{conjoint:6}); af('noces:droite',{conjoint:8}); af('lune_de_miel:gauche',{conjoint:10});
+af('fete_famille:droite',{conjoint:8}); af('fete_famille:gauche',{conjoint:-5}); af('conjoint_malade:gauche',{conjoint:8}); af('conjoint_malade:droite',{conjoint:4});
+af('enfant_jeux:gauche',{enfant:5}); af('enfant_jeux:droite',{enfant:5}); af('enfant_cruel:gauche',{enfant:-5}); af('enfant_cruel:droite',{enfant:5});
+af('enfant_vertu:gauche',{enfant:8}); af('enfant_vertu:droite',{enfant:-8}); af('enfant_dispute:gauche',{enfant:-6}); af('enfant_dispute:droite',{enfant:6});
+af('complot_veyron:gauche',{veyron:30}); af('complot_kaldrek:gauche',{kaldrek:30});
+function saved(){
+  if (S.sauve || Math.random() > .6) return false;
+  const c = [['veyron','Veyron'], ['kaldrek','Kaldrek'], ['conjoint','Votre conjoint']].filter(x => (x[0] !== 'conjoint' || S.conjoint) && S.comp[x[0]] >= 70);
+  if (!c.length) return false;
+  S.sauve = true;
+  const t = `💫 ${c[0][1]} vous a sauvé la vie en secret.`;
+  $('#narr').textContent = t; S.journal.push({an: 400 + S.turn, t});
+  return true;
+}
+
+/* ---------- Deck-building ---------- */
+const BANS = {
+  st_ban_ombre: ['ombre_prophete','ombre_secte','schisme','croisade_peuple','croisade_fin','ombre_apaisement'],
+  st_ban_nobles: ['noblesse_exigence','faction_nobles','guilde_marchands_1','guilde_marchands_2','guilde_01','guilde_02','guilde_03']
+};
+const DECKADD = {
+  nord_provoque:['nord_ultimatum'], alliance_mages:['echo_mages_2'], ombre_protegee:['ombre_secte','ombre_apaisement'], dette_guilde:['guilde_marchands_2'],
+  mages_persecutes:['inquisition'], nobles_rancune:['faction_nobles'], tributaire:['tribut_exige'], enfant_mage:['enfant_fou'], schisme_ombre:['abysses_porte'], jumeaux:['rivalite_jumeaux']
+};
+const RELDECK = {ecaille:['demon_ecaille'], grimoire:['grimoire_vivant'], amulette:['mage_amulette'], couronne:['fantome_couronne'], perle:['abysses_1'], lame:['forge_lame']};
+Object.assign(FX_EXTRA, {
+  st_ban_ombre: s => { s.bans.push(...BANS.st_ban_ombre); },
+  st_ban_nobles: s => { s.bans.push(...BANS.st_ban_nobles); },
+  st_deck_maudit: s => { s.deck.push('pacte', 'pacte_02', 'lignee_malediction', 'echo_demon'); }
+});
+sf('grande_purge:gauche','st_ban_ombre'); sf('grande_purge:droite','st_ban_nobles'); sf('carte_maudite:droite','st_deck_maudit');
+nx('jumeaux:gauche','rivalite_jumeaux',60); nx('jumeaux:droite','rivalite_jumeaux',60);
+
+/* ---------- Forge & alchimie ---------- */
+const MATN = {herbe:'🌿 herbe', ecaille:'🐉 écaille', fragment:'🗡️ fragment', cristal:'💎 cristal'};
+const MAT = {
+  'guerisseuse:droite':{herbe:2}, 'recolte:droite':{herbe:1}, 'paysan:droite':{herbe:1}, 'creature_01:gauche':{ecaille:1}, 'creature_01:droite':{ecaille:1, cristal:1},
+  'dragon:droite':{ecaille:1}, 'crypte_gloire:gauche':{fragment:1}, 'mine:gauche':{cristal:1}, 'expedition_retour:gauche':{cristal:1, fragment:1},
+  'crypte_coffre:gauche':{cristal:1}, 'abysses_2:gauche':{cristal:2}, 'heros_03:gauche':{ecaille:2}, 'forgeron_02:gauche':{fragment:1}, 'abysses_temple:droite':{cristal:1},
+  'aurore_cendres:droite':{cristal:1}, 'abysses_porte:droite':{cristal:1}
+};
+const RECIPES = [
+  {id:'elixir', nom:'Élixir de vigueur', cout:{herbe:2, ecaille:1}, desc:'Permanent : +8 armée et +8 citoyens maintenant et au début de chaque règne.', f:s => { s.perm.armee += 8; s.perm.citoyens += 8; s.armee = Math.min(95, s.armee + 8); s.citoyens = Math.min(95, s.citoyens + 8); }},
+  {id:'couronne', nom:'Couronne enchantée', cout:{cristal:2, fragment:1}, desc:'Permanent : +10 magie et +5 argent maintenant et au début de chaque règne.', f:s => { s.perm.magie += 10; s.perm.argent += 5; s.magie = Math.min(95, s.magie + 10); s.argent = Math.min(95, s.argent + 5); }},
+  {id:'lame_rep', nom:'Réparer la Lame sacrée', cout:{fragment:2, ecaille:2, cristal:1}, desc:'Avant la bataille finale : le savoir requis contre le Démon est réduit de 10.', f:s => { s.lameOk = true; }}
+];
+
+/* ---------- Ambiances sonores dynamiques ---------- */
+let ambT = null;
+function ambient(){
+  if (muted || !S || !$('#game').classList.contains('on')) return;
+  const war = S.flags.includes('frontiere_en_feu') || S.flags.includes('province_en_revolte') || S.argent <= 25;
+  const peace = !war && S.argent >= 55 && S.citoyens >= 55;
+  if (war) {
+    tone(55, 4, 'sawtooth', 48, 5, .03);
+    if (Math.random() < .6) later(() => noise(1.2, 150, .08), 800);
+    [0, 700, 1400].forEach(ms => later(() => tone(70, .25, 'sine', 45, 0, .09), ms + 1500));
+  } else if (peace) {
+    [262, 330, 392, 330].forEach((f, i) => later(() => tone(f, .6, 'triangle', f, 5, .035), i * 500));
+    later(() => tone(1568, .8, 'sine', 1568, 0, .02), 2200);
+  } else tone(110, 3, 'sine', 100, 3, .02);
+}
+
+cat(['lute','chimes'],'fete_famille','adoption','testament','adieux'); cat('baby','jumeaux'); cat(['drums','clang'],'rivalite_jumeaux','veillee','dernier_conseil','complot_kaldrek');
+cat('whisper','conjoint_malade','enfant_dispute','bilan','lettre_demon','complot_conjoint'); cat('waves','inondation');
+cat('rumble','secheresse','hiver_noir','grele','eclipse','complot_veyron','carte_maudite','abysses_leviathan');
+cat(['crystal','waves'],'aurore_cendres','abysses_voix','abysses_navire','abysses_porte','abysses_temple','abysses_marees'); cat('whisper','grande_purge');
+
+/* ---------- Zéro menu : la carte et la forge deviennent des cartes contextuelles ---------- */
+const CTXP = {nord:['Général Kaldrek','🛡️','le Nord'], ouest:['Gouverneur','🌾',"l'Ouest"], capitale:['Intendant','💰','la Capitale'], abysses:['Archimage Veyron','🧙','les Abysses']};
+Object.keys(CTXP).forEach(r => {
+  const [p, ico, nom] = CTXP[r];
+  CARDS.push(Object.assign(K('fort_' + r, p, ico, `Voulez-vous fortifier ${nom} pour 10💰 ?`, C('Non',E()), C('Oui',E(0,0,-10),['st_fort_' + r]),
+    {si:s => !s.reg[r].lost && !s.reg[r].f && s.argent >= 20}), {ctx:true, repetable:true}));
+  CARDS.push(Object.assign(K('reconq_' + r, p, '🚩', `Faut-il financer la reconquête de ${nom} (15💰, 10⚔️) ?`, C('Non',E()), C('Oui',E(0,-10,-15,5),['st_reconq_' + r]),
+    {si:s => s.reg[r].lost && s.argent >= 30 && s.armee >= 30}), {ctx:true, repetable:true}));
+  FX_EXTRA['st_fort_' + r] = s => { const x = s.reg[r]; x.loy = Math.min(100, x.loy + 15); x.f = 1; };
+  FX_EXTRA['st_reconq_' + r] = s => { const x = s.reg[r]; x.lost = 0; x.loy = 40; FX['st_terre+'](s); };
+  SND['fort_' + r] = 'clang'; SND['reconq_' + r] = ['drums','clang'];
+});
+RECIPES.forEach(r => {
+  CARDS.push(Object.assign(K('forge_' + r.id, r.id === 'lame_rep' ? 'Forgeron' : 'Alchimiste', r.id === 'lame_rep' ? '🔨' : '⚗️',
+    `J'ai réuni les ingrédients. Dois-je forger : ${r.nom} ?`, C('Pas maintenant',E()), C('Forger',E(),['st_forge_' + r.id]),
+    {si:s => !s.crafted.includes(r.id) && Object.keys(r.cout).every(k => s.mats[k] >= r.cout[k])}), {ctx:true, repetable:true}));
+  FX_EXTRA['st_forge_' + r.id] = s => { Object.keys(r.cout).forEach(k => { s.mats[k] -= r.cout[k]; }); r.f(s); s.crafted.push(r.id); forgeSparks(); };
+  SND['forge_' + r.id] = 'hammer';
+});
+
+/* ---------- Êtres ancestraux (tous les 50 tours) : indices et reliques ---------- */
+Object.assign(NARR, {
+  enigme_50:["« La malédiction n'a que deux clés : la Lame, ou la Fin. »","« Le roi n'est qu'un masque. Cherche la Lame. »"],
+  enigme_100:["« L'ennui est un pacte plus ancien que le sang. »","« Le pacte te garde. Brise-le avec la Lame. »"],
+  enigme_150:["« Qui oublie ses souvenirs est condamné à les revivre. »","« Un grimoire dort là où l'on perd les royaumes. »"],
+  enigme_200:["« Ton ancêtre a signé. Toi, tu paies. »","« Tu signes à chaque couronne. »"],
+  enigme_250:["« Le nom que l'on tait. Il se cache dans les Abysses. »","« Ton nom, mon roi, est écrit sur sa lame. »"],
+  enigme_300:["« Dans le feu où l'on forge. Trois fragments. »","« Dans le sang de tes règnes, trois fragments. »"]
+});
+VG['enigme_150:droite'] = 'grimoire'; VG['enigme_250:gauche'] = 'perle';
+FG.push('enigme_300:gauche', 'enigme_300:droite');
+cat(['whisper','crystal'],'enigme_50','enigme_100','enigme_150','enigme_200','enigme_250','enigme_300');
+
+/* ---------- Bruitages de l'humour noir ---------- */
+Object.assign(SOUNDS, {
+  bark: () => [0, 150].forEach(ms => later(() => tone(220, .09, 'square', 160, 0, .08), ms)),
+  oink: () => tone(180, .25, 'sawtooth', 120, 25, .08),
+  meow: () => tone(600, .4, 'sine', 900, 15, .06),
+  cluck: () => [0, 120, 240].forEach(ms => later(() => tone(800, .05, 'square', 700, 0, .04), ms))
+});
+cat('bark','chien_os','chien_promenade','chien_trone'); cat('bones','squelette_1','squelette_2','squelette_3','chaise');
+cat('ghost','fantome_1','fantome_2','gouteur'); cat('chimes','bouffon_1','bouffon_2','bouffon_3','pigeon'); cat('crystal','mirages_1','mirages_2','miroir');
+cat('oink','cochon_1','cochon_2','crapaud'); cat('lute','banquet','barde'); cat(['drums','clang'],'justice_injuste','noble_ivre','armure_vide');
+cat('bell','impot_injuste'); cat('bleat','mouton_ministre'); cat('whisper','abeilles'); cat('coin','tonneau'); cat('cluck','poule');
+cat(['ghost','rumble'],'mort_visite'); cat('meow','chat_noir');
+
+/* ---------- Mystère inter-générationnel : indices persistants (localStorage) ---------- */
+const CKEY = 'royaume_v1_clues';
+const clues = () => { try { return JSON.parse(localStorage.getItem(CKEY)) || []; } catch (e) { return []; } };
+const hasClue = id => clues().includes(id);
+const CL = {
+  c50:  {g:'☽', t:"« Ce qui porte la couronne meurt avec elle. »"},
+  c100: {g:'⚷', t:"« Le pacte ne dort jamais : il se nourrit de signatures. »"},
+  c150: {g:'✶', t:"« Perds un royaume, garde ton nom. »"},
+  c200: {g:'☥', t:"« La plume fut tenue par ta propre main, jadis. »"},
+  c250: {g:'☍', t:"« Le nom que l'on tait pèse plus que celui que l'on crie. »"},
+  c300: {g:'⚔', t:"« La lame dort là où le fer rougit. »"}
+};
+/* Chaque indice se trouve sur une carte marquée d'un symbole discret ; il sert dans une énigme d'un règne futur */
+const CG = {'archiviste:droite':'c50', 'testament:gauche':'c100', 'bilan:gauche':'c150', 'fantome_2:droite':'c200', 'abysses_voix:droite':'c250', 'forgeron:droite':'c300'};
+const GL = {archiviste:'☽', testament:'⚷', bilan:'✶', fantome_2:'☥', abysses_voix:'☍', forgeron:'⚔'};
+const RIGHT = {enigme_50:'droite', enigme_100:'droite', enigme_150:'droite', enigme_200:'droite', enigme_250:'gauche', enigme_300:'gauche'};
+[50, 100, 150, 200, 250, 300].forEach(n => {
+  const c = byId('enigme_' + n), base = c.texte;
+  c.texte = () => base + (hasClue('c' + n) ? '\n' + CL['c' + n].g + ' ' + CL['c' + n].t : '');
+});
+function findClue(id){
+  if (hasClue(id)) return;
+  const a = clues(); a.push(id);
+  try { localStorage.setItem(CKEY, JSON.stringify(a)); } catch (e) {}
+  const c = CL[id];
+  $('#narr').textContent = ($('#narr').textContent + ' 🔍 Indice ' + c.g).trim();
+  S.journal.push({an: 400 + S.turn, t: '🔍 ' + c.g + ' ' + c.t});
+  beep(740, .12); later(() => beep(1110, .2), 120);
+}
+function enigmeResult(side){
+  const ok = RIGHT[S.card.id] === side;
+  S.front = Math.max(0, Math.min(100, S.front + (ok ? -6 : 6)));
+  if (!ok) S.magie = Math.max(0, S.magie - 5);
+  $('#narr').textContent += ok ? " ✨ L'être s'incline : juste." : " 🌑 L'être se détourne : faux.";
+}
+
+/* ---------- La marche du Démon : chaque choix stratégique fait avancer ou reculer le front ---------- */
+const FR = {
+  'general_01:droite':-3, 'heros:droite':-3, 'forgeron_02:droite':-3, 'forgeron_02:gauche':-2, 'recrutement:droite':-4, 'sacrifice:droite':-10,
+  'sorciere_01:droite':-3, 'culte_2:droite':-5, 'orphelins:droite':-2, 'deserteurs:droite':-1, 'rapport_front:droite':-3, 'dernier_conseil:gauche':-3, 'dernier_conseil:droite':-3,
+  'pacte:droite':8, 'echo_demon:droite':5, 'lettre_demon:droite':6, 'peste_noire_1:droite':2, 'nord_invasion:droite':3, 'schisme:droite':3,
+  'croisade_fin:droite':2, 'abysses_porte:droite':4, 'lignee_fou_1:droite':3, 'lignee_fou_2:droite':5, 'forge_elixir:droite':-3, 'forge_couronne:droite':-3, 'forge_lame_rep:droite':-8
+};
+['nord', 'ouest', 'capitale', 'abysses'].forEach(r => { FR['fort_' + r + ':droite'] = -4; FR['reconq_' + r + ':droite'] = -6; });
+['presage_1', 'presage_2', 'presage_3', 'presage_4'].forEach(p => { FR[p + ':gauche'] = 3; FR[p + ':droite'] = 3; });
+function frontEvents(){
+  [[40, 'demon40', 'frontiere_en_feu', '🔥 Le Démon atteint le Nord : la frontière brûle.'],
+   [65, 'demon65', 'province_en_revolte', "🌑 L'ombre gagne l'Ouest : les provinces se soulèvent."]].forEach(([n, f, e, t]) => {
+    if (S.front >= n && !S.flags.includes(f)) {
+      S.flags.push(f); if (!S.flags.includes(e)) S.flags.push(e);
+      $('#narr').textContent = ($('#narr').textContent + ' ' + t).trim();
+      S.journal.push({an: 400 + S.turn, t});
+    }
+  });
+}
+[
+  K('recrutement','Général Kaldrek','🛡️',"Levons une nouvelle garnison pour 15💰 : le Démon marchera plus lentement.", C('Non',E()), C('Oui',E(0,10,-15)), {si:s => s.argent >= 30 && s.armee <= 70}),
+  K('sacrifice','Grand prêtre','🔪',"Sacrifier un village retarderait la marche du Démon. Beaucoup.", C('Jamais',E(0,0,0,5)), C('Sacrifier',E(10,0,0,-15)), {si:s => s.front >= 30 && s.turn >= 30}),
+  K('rapport_front','Éclaireur','🐴', s => `Le Démon a parcouru ${Math.round(s.front)}% du chemin vers la capitale.`, C('Ignorer',E(0,0,0,-3)), C('Envoyer des renforts',E(0,-5,-10)), {si:s => s.front >= 15 && s.turn >= 25}),
+  K('fragment_secret','Journal d\'un ancêtre','🕯️',"Le symbole ⚔ gravé par votre ancêtre résonne avec l'Écaille : une forge cachée s'ouvre sous le château.", C('La murer',E()), C("L'ouvrir",E(0,0,-5,0,5)),
+    {si:s => hasClue('c300') && has('ecaille') && ['frag1','frag2','frag3'].some(f => !has(f)) && !s.fragRun})
+].forEach(c => CARDS.push(Object.assign(c, {ctx:true, repetable:true})));
+FG.push('fragment_secret:droite');
+cat(['drums','clang'],'recrutement'); cat(['rumble','whisper'],'sacrifice'); cat(['drums','rumble'],'rapport_front'); cat(['whisper','crystal'],'fragment_secret');
+
+/* ---------- Atmosphère : cendres, spores magiques, pluie ---------- */
+let fxMode = 'none', parts = [], fxGoldUntil = 0, fxForceUntil = 0;
+const cv = document.getElementById('fx'), px = cv && cv.getContext ? cv.getContext('2d') : null;
+function fxSpawn(){
+  if (!px || parts.length > 110) return;
+  const w = cv.width, h = cv.height, r = Math.random;
+  if (fxMode === 'ash') parts.push({x:r() * w, y:-5, vx:(r() - .5) * .5, vy:.5 + r() * .9, r:1 + r() * 2, c:'rgba(210,175,150,.5)'});
+  else if (fxMode === 'spore') parts.push({x:r() * w, y:h + 5, vx:(r() - .5) * .6, vy:-(.3 + r() * .6), r:1 + r() * 2.5, c:Date.now() < fxGoldUntil ? 'rgba(255,215,100,.9)' : 'rgba(160,125,255,.65)'});
+  else if (fxMode === 'rain') parts.push({x:r() * w, y:-10, vx:-.8, vy:6 + r() * 3, len:10 + r() * 8, c:'rgba(150,180,220,.35)'});
+}
+function fxLoop(){
+  if (px) {
+    px.clearRect(0, 0, cv.width, cv.height);
+    if (fxMode !== 'none') { fxSpawn(); fxSpawn(); }
+    parts = parts.filter(p => {
+      p.x += p.vx; p.y += p.vy;
+      if (p.len) { px.strokeStyle = p.c; px.beginPath(); px.moveTo(p.x, p.y); px.lineTo(p.x + p.vx * 2, p.y + p.len); px.stroke(); }
+      else { px.fillStyle = p.c; px.beginPath(); px.arc(p.x, p.y, p.r, 0, 6.3); px.fill(); }
+      return p.y < cv.height + 20 && p.y > -30;
+    });
+  }
+  requestAnimationFrame(fxLoop);
+}
+if (typeof requestAnimationFrame === 'function' && cv) {
+  const fxResize = () => { cv.width = innerWidth; cv.height = innerHeight; };
+  fxResize(); addEventListener('resize', fxResize); fxLoop();
+}
+
+/* ---------- Personnages récurrents, possession par le Démon, vendettas ---------- */
+const PC = {veyron:['Archimage Veyron','🧙'], kaldrek:['Général Kaldrek','🛡️'], maldrek:['Conseiller Maldrek','🐍'], valmire:['Duchesse Valmire','👑'], conjoint:['Votre conjoint','💍']};
+const NAMEKEY = {'Archimage Veyron':'veyron', 'Général Kaldrek':'kaldrek', 'Conseiller Maldrek':'maldrek', 'Duchesse Valmire':'valmire'};
+const ROM = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+const PHR = ["« Les cendres murmurent mon nom, Majesté… vous l'entendez aussi ? »", "« Ne craignez rien. Bientôt, tout brûlera doucement. »",
+  "« Je vous vois mieux depuis que je ne dors plus. »", "« Donnez-moi la clé. Je la rendrai… après. »"];
+const ok = k => s => k !== 'conjoint' || !!s.conjoint;
+const loyalN = () => ['veyron', 'kaldrek', 'conjoint'].filter(k => ok(k)(S) && S.comp[k] >= 70 && !S.poss[k] && !S.dead[k]);
+const traitN = () => Object.keys(PC).filter(k => ok(k)(S) && !S.dead[k] && (S.poss[k] || S.comp[k] <= 25));
+const relBonus = () => 5 * traitN().length - 5 * loyalN().length;
+{ /* la bataille finale résume toutes les relations accumulées */
+  const f = byId('guerre_finale'), base = f.texte;
+  f.texte = () => base + '\n' + (loyalN().length ? 'À vos côtés : ' + loyalN().map(k => PC[k][0]).join(', ') + '. ' : 'Personne ne se tient à vos côtés. ')
+    + (traitN().length ? "Dans l'ombre : " + traitN().map(k => PC[k][0] + (S.poss[k] ? ' (les yeux de braise)' : ' (rancunier)')).join(', ') + '.' : '');
+}
+function possessionTick(){
+  if (S.front < 30 || Math.random() > (S.front - 25) / 500) return;
+  const c = Object.keys(PC).filter(k => ok(k)(S) && !S.susp[k] && !S.dead[k]);
+  if (!c.length) return;
+  const loved = c.filter(k => S.comp[k] >= 50), k = rnd(loved.length ? loved : c), real = Math.random() < .7;
+  S.susp[k] = true; S.possSeen[k] = false; S.poss[k] = real; S.tell[k] = Math.random() < (real ? .7 : .4);
+  S.journal.push({an: 400 + S.turn, t: '👁️ ' + PC[k][0] + ' a le regard étrange…'});
+}
+const CE = {veyron:E(5,0,-5), kaldrek:E(0,5,-5), maldrek:E(0,0,10,-5), valmire:E(0,0,5,-5)};
+const CV = {
+  veyron:["Sire, ma tour vous est entièrement dévouée.", "Sire… ma tour a ses propres projets.", "Sire, que dois-je dire à la tour ?"],
+  kaldrek:["Sire, mes lances vous suivront jusqu'en enfer.", "Sire, mes hommes murmurent. Moi aussi.", "Sire, quels sont vos ordres ?"],
+  maldrek:["Sire, nul ne vous sert mieux que moi. Nul.", "Sire, j'ai appris à me passer de vos faveurs.", "Sire, un petit arrangement ?"],
+  valmire:["Sire, la noblesse vous aime. Presque.", "Sire, nous n'oublions rien, nous autres ducs.", "Sire, un mot sur les impôts ?"]
+};
+Object.keys(PC).forEach(k => {
+  const [nom, ico] = PC[k], mk = (c, o) => CARDS.push(Object.assign(c, o));
+  const ph = s => PHR[(s.turn + k.length) % PHR.length] + (s.tell[k] ? '\n(Ses yeux rougeoient un instant.)' : '');
+  mk(K('possession_' + k, nom, ico, ph, C('Le surveiller', E(), ['st_surv_' + k]), C("L'enfermer", E(0,-5,0,-5), ['st_cell_' + k]), {si:s => ok(k)(s) && s.susp[k] && !s.possSeen[k]}), {ctx:true, repetable:true});
+  mk(K('trahison_' + k, nom, '🔥', `${nom}, les yeux de braise, se dresse contre vous !`, C('Fuir', E(0,-10,0,-10), ['st_trait_' + k]),
+    C('Affronter', E(0,-10), ['st_trait_' + k], [], `${nom}, possédé, vous a transpercé.`, .5), {suite:1}), {});
+  mk(K('exorcisme_' + k, nom, '🕯️', `${nom} gémit dans sa cellule. Des braises dansent sous sa peau.`, C("Tenter l'exorcisme", E(-15), ['st_exo_' + k], [], "L'exorcisme a échoué : la braise a bondi sur vous.", .35),
+    C("L'exiler", E(0,0,0,-5), ['st_exile_' + k]), {suite:1}), {});
+  const gone = s => { s.dead[k] = true; s.poss[k] = false; s.susp[k] = false; s.comp[k] = 0; if (k === 'conjoint') s.conjoint = null; };
+  FX_EXTRA['st_surv_' + k] = s => { if (s.poss[k]) s.front = Math.min(100, s.front + 4); else { s.comp[k] = Math.min(100, s.comp[k] + 8); s.susp[k] = false; } };
+  FX_EXTRA['st_cell_' + k] = s => { if (!s.poss[k]) { s.comp[k] = Math.max(0, s.comp[k] - 25); s.susp[k] = false; } };
+  FX_EXTRA['st_trait_' + k] = s => { gone(s); s.front = Math.min(100, s.front + 6); };
+  FX_EXTRA['st_exo_' + k] = s => { s.poss[k] = false; s.susp[k] = false; s.comp[k] = Math.min(100, s.comp[k] + 25); };
+  FX_EXTRA['st_exile_' + k] = s => { gone(s); s.front = Math.max(0, s.front - 4); };
+  nx('possession_' + k + ':gauche', s => s.poss[k] ? 'trahison_' + k : 'fausse_alerte', 14);
+  nx('possession_' + k + ':droite', s => s.poss[k] ? 'exorcisme_' + k : 'prison_injuste', 3);
+  SND['possession_' + k] = ['whisper', 'rumble']; SND['trahison_' + k] = ['drums', 'rumble']; SND['exorcisme_' + k] = ['crystal', 'ghost'];
+  if (k === 'conjoint') return;
+  mk(K('vendetta_' + k, nom, ico, `Le successeur de ${nom} n'a pas oublié ce que vous avez fait à sa lignée.`, C('Faire amende honorable', E(0,0,-15), ['st_vend_' + k]),
+    C('Défier la vendetta', E(0,-10,0,-5), [], [], `Le successeur de ${nom} a tenu parole : un poignard dans votre sommeil.`, .3), {si:s => s.reign > 1 && s.flags.includes('vendetta_' + k)}), {ctx:true, repetable:true});
+  mk(K('alliance_' + k, nom, ico, `Le successeur de ${nom} honore la confiance donnée à votre lignée.`, C('Accepter son aide', E(0,10,10,5), ['st_ally_' + k]),
+    C('La refuser', E(0,0,0,-5)), {si:s => s.reign > 1 && s.flags.includes('alliance_' + k)}), {ctx:true, repetable:true});
+  mk(K('conseil_' + k, nom, ico, s => CV[k][s.comp[k] >= 70 ? 0 : s.comp[k] <= 30 ? 1 : 2], C('Lui faire confiance', CE[k]), C('Se méfier', E()), {si:s => !s.dead[k]}), {repetable:true});
+  af('conseil_' + k + ':gauche', {[k]: 6}); af('conseil_' + k + ':droite', {[k]: -6});
+  FX_EXTRA['st_vend_' + k] = s => { s.flags = s.flags.filter(f => f !== 'vendetta_' + k); s.comp[k] = Math.min(100, s.comp[k] + 15); };
+  FX_EXTRA['st_ally_' + k] = s => { s.comp[k] = Math.min(100, s.comp[k] + 10); s.front = Math.max(0, s.front - 3); s.flags = s.flags.filter(f => f !== 'alliance_' + k); };
+  SND['vendetta_' + k] = 'drums'; SND['alliance_' + k] = 'lute'; SND['conseil_' + k] = 'lute';
+});
+[
+  K('fausse_alerte','Votre entourage','😅',"Rien. Aucune braise, aucun mensonge. Vous aviez tort de douter.", C('Présenter des excuses',E(0,0,0,3)), C('Garder des soupçons',E(0,0,0,-3)), {suite:1}),
+  K('prison_injuste','Prisonnier','⛓️',"Votre proche, enfermé à tort, vous regarde sans un mot. Il se souviendra.", C('Le libérer',E(0,0,-5,3)), C('Le laisser mijoter',E(0,0,0,-5)), {suite:1})
+].forEach(c => CARDS.push(c));
+[['emissaire_1',"« Votre ami d'hier parle par ma voix, Majesté. »"], ['emissaire_2',"« Le Démon offre la paix à ceux qui s'agenouillent. »"],
+ ['emissaire_3',"« Regardez autour de vous : qui est encore vraiment lui-même ? »"]].forEach(([id, t]) => {
+  CARDS.push(Object.assign(K(id,'Émissaire du Démon','😈',t, C('Le pendre',E(0,0,0,-3)), C("L'écouter",E(10,0,0,-5)), {si:s => s.front >= 45}), {ctx:true, repetable:true}));
+  FR[id + ':gauche'] = -2; FR[id + ':droite'] = 4; al(id + ':droite', {corruption:1}); SND[id] = 'rumble';
+});
+SND.fausse_alerte = 'chimes'; SND.prison_injuste = 'clang';
+
+/* ---------- Fins embranchées : le Démon l'emporte ---------- */
+CARDS.push(K('fin_choix','Le Démon des Cendres','😈',
+  s => "Le Démon des Cendres se dresse sur les ruines de votre royaume. « Plie le genou… ou meurs debout. »" + (s.align.corruption >= 4 ? '\nSa voix a le goût de votre propre ambition.' : '') + (traitN().length ? '\nCeux que vous avez perdus se tiennent derrière lui.' : ''),
+  C('Plier le genou',E()), C('Mourir debout',E()), {spe:1}));
+SND.fin_choix = ['demon', 'rumble'];
+Object.assign(RELICS, {
+  sceau: {ico:'🔱', nom:'Le Sceau du Héraut', desc:"Gravé dans la cendre : il obéit à celui qui a plié le genou.", eff:'Départ : +15 armée, +10 argent, −10 citoyens', st:s => { s.armee += 15; s.argent += 10; s.citoyens -= 10; }},
+  eclat: {ico:'✨', nom:'Le Dernier Éclat', desc:"Un éclat d'épée tombée au combat. Il ne s'éteint pas.", eff:'Départ : +10 savoir, +5 armée', st:s => { s.quete += 10; s.armee += 5; }}
+});
+ACH.push(['heraut','Héraut des Cendres','Plier le genou devant le Démon',null], ['baroud',"Baroud d'honneur",'Mourir debout face au Démon',null]);
+function finishScreen(t, x){
+  $('#endTitle').textContent = t;
+  const r = record(false);
+  $('#endTxt').textContent = x + ` Records : ${r.v} victoire(s) sur ${r.p} partie(s).`;
+  $('#totalReigns').textContent = S.reign; $('#totalTurns').textContent = S.turn;
+  $('#flagsOut').textContent = S.flags.filter(f => !/^(st|cr)_/.test(f)).map(f => f.replace(/_/g, ' ')).join(', ') || 'aucun';
+  $('#chronEnd').innerHTML = S.chronique.map(c => `<li>${c.t} — ${c.n} tour(s)</li>`).join('');
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  endExtras(/Pacte/.test(t) ? 'heraut' : 'baroud');
+  show('end');
+}
+function supremeEnd(side){
+  S.supreme = 2;
+  if (side === 'gauche') {
+    gain('sceau'); unlock('heraut');
+    return finishScreen('Le Pacte Sombre — Héraut des Cendres', "Vous avez plié le genou. À la tête des armées du Démon, vous brûlez les royaumes voisins. Un sceau de cendres reste au Sanctuaire pour vos descendants.");
+  }
+  unlock('baroud');
+  if (S.magie >= S.armee) {
+    const r = rnd(['nord', 'ouest', 'capitale', 'abysses']), v = loadVault();
+    v.scars = v.scars || []; if (!v.scars.includes(r)) v.scars.push(r); saveVault(v);
+    return finishScreen("Le Baroud d'Honneur — Cataclysme", `Vous déchaînez toute la magie du royaume : le Démon et votre capitale s'effondrent ensemble. ${RMETA[r][0]} devient une terre maudite pour les règnes futurs.`);
+  }
+  gain('eclat');
+  finishScreen("Le Baroud d'Honneur — Dernière charge", "Vous tombez les armes à la main. De votre épée brisée naît un éclat que vos descendants retrouveront au Sanctuaire.");
+}
+
+/* ---------- Bannière de trophées (style console) ---------- */
+const TI = {vic:'👑', vic_magie:'🔮', vic_armes:'⚔️', vic_paix:'🕊️', vraie_fin:'🗡️', heraut:'🔱', baroud:'🛡️', reliques:'🗝️', savoir:'📖', marie:'💍', amants:'💋', dynastie:'🏰'};
+const tq = []; let tbusy = false;
+function trophySound(){
+  [[659, 0], [880, 110], [1175, 220], [1568, 360]].forEach(([f, ms]) => later(() => tone(f, .35, 'triangle', f, 0, .07), ms));
+  later(() => tone(2349, .8, 'sine', 2349, 0, .04), 540);
+}
+function showTrophy(x){
+  S.journal.push({an: 400 + S.turn, t: '🏆 ' + x[1]});
+  tq.push(x);
+  if (!tbusy) nextTrophy();
+}
+function nextTrophy(){
+  const x = tq.shift(), el = $('#trophy');
+  if (!x) { tbusy = false; return; }
+  tbusy = true;
+  el.querySelector('.ti').textContent = TI[x[0]] || '🏆';
+  el.querySelector('.tn').textContent = 'Trophée débloqué · ' + x[1];
+  el.querySelector('.td').textContent = x[2];
+  el.classList.add('show'); trophySound();
+  setTimeout(() => { el.classList.remove('show'); setTimeout(nextTrophy, 700); }, 3800);
+}
+
+/* ---------- Retour immédiat sur la marche du Démon ---------- */
+function frontFeedback(){
+  const d = S.f0 === undefined ? 0 : Math.round(S.front - S.f0 - MARCH_SPEED);
+  S.f0 = undefined;
+  if (!d) return;
+  const el = $('#frontFloat');
+  el.textContent = d > 0 ? `+${d}% 🔥 Le Front progresse` : `${d}% ✨ Le Front recule`;
+  el.className = d > 0 ? 'up' : 'down';
+  void el.offsetWidth; el.classList.add('go');
+}
+$('#badges').addEventListener('click', e => {
+  const b = e.target.closest ? e.target.closest('.bd') : null;
+  if (b) $('#narr').textContent = b.title;
+});
+
+/* ---------- Les alignements ont des conséquences : statuts durables et crises ciblées ---------- */
+Object.assign(ST, {
+  corrompu:       {ico:'🕳️', nom:'Cour corrompue', t:8, tick:[3, 'argent', -1], msg:'La corruption ronge le trésor : −1 argent tous les 3 tours.'},
+  integre:        {ico:'⚖️', nom:'Cour intègre', t:8, tick:[4, 'citoyens', 1], msg:'Une cour intègre : +1 citoyens tous les 4 tours.'},
+  mages_rois:     {ico:'🔮', nom:'Âge des mages', t:8, floor:['magie', 35], tick:[4, 'citoyens', -1], msg:"L'Âge des mages : magie ≥ 35, mais le peuple s'effraie."},
+  magie_bannie:   {ico:'🚫', nom:'Magie bannie', t:8, tick:[3, 'magie', -1], msg:"Magie bannie : elle s'étiole (−1 tous les 3 tours)."},
+  junte:          {ico:'🪖', nom:'Junte militaire', t:8, floor:['armee', 35], tick:[4, 'citoyens', -1], msg:'Junte militaire : armée ≥ 35, mais le peuple souffre.'},
+  ducs_puissants: {ico:'🏰', nom:'Ducs tout-puissants', t:8, tick:[3, 'argent', -1], msg:'Les ducs prélèvent leur dîme : −1 argent tous les 3 tours.'},
+  fervent:        {ico:'🕯️', nom:'Foi ardente', t:8, floor:['citoyens', 30], tick:[4, 'magie', -1], msg:'Foi ardente : citoyens ≥ 30, mais la magie recule.'},
+  impie:          {ico:'💀', nom:'Royaume impie', t:8, tick:[4, 'citoyens', -1], msg:'Un royaume impie : le peuple perd la foi (−1 citoyens tous les 4 tours).'}
+});
+const ALS = [['corruption', 6, 1, 'corrompu', 'crise_corruption'], ['corruption', -4, -1, 'integre'], ['magie', 6, 1, 'mages_rois', 'crise_mages'],
+  ['magie', -4, -1, 'magie_bannie', 'crise_sorciers'], ['militaire', 6, 1, 'junte', 'crise_junte'], ['nobles', 5, 1, 'ducs_puissants', 'crise_ducs'],
+  ['doctrine', 5, 1, 'fervent', 'crise_fervents'], ['doctrine', -5, -1, 'impie']];
+function alignTick(){
+  if (S.turn % 20 === 0) for (const k in S.align) S.align[k] -= Math.sign(S.align[k]); /* les politiques extrêmes s'usent avec le temps */
+  ALS.forEach(([k, n, dir, st, ev]) => {
+    if (!(dir > 0 ? S.align[k] >= n : S.align[k] <= n)) return;
+    const x = S.statuts.find(z => z.id === st);
+    if (x) x.t = ST[st].t; else grant(st);
+    if (ev && S.turn - (S.alCrisis[ev] || -99) >= 60) { S.alCrisis[ev] = S.turn; S.queue.push({id:ev, delai:1}); }
+  });
+}
+[
+  K('crise_corruption','Intendant','🕳️',"Le trésor fuit par mille mains : la cour est pourrie jusqu'à l'os.", C('Purger la cour',E(0,-5,5,5)),
+    C('Fermer les yeux',E(0,0,10,-10),[],[],"Un courtisan corrompu vous a empoisonné pour hériter plus vite.",.15), {suite:1}),
+  K('crise_mages','Conseil des mages','🔮',"Les mages exigent de gouverner : « Le royaume est trop petit pour vos caprices. »", C("Les rappeler à l'ordre",E(-10,0,0,5)), C('Leur céder la tour',E(10,-5,0,-10)), {suite:1}),
+  K('crise_sorciers','Sorciers exilés','🚫',"Les sorciers bannis fomentent la révolte dans les marais.", C('Les amnistier',E(10)),
+    C('Les traquer',E(-5,-10),[],[],"Un sorcier banni vous a maudit depuis les marais : vous êtes mort sans comprendre.",.2), {suite:1}),
+  K('crise_junte','Officiers','🪖',"Les officiers réclament un gouvernement militaire.", C('Refuser',E(0,-10,0,5)), C('Accepter',E(0,10,0,-10)), {suite:1}),
+  K('crise_ducs','Ligue des ducs','🏰',"Les ducs exigent la moitié de vos impôts : « Ou nous prenons le reste. »", C('Refuser',E(0,-5,0,-5)), C('Céder',E(0,0,-15)), {suite:1}),
+  K('crise_fervents','Prophète','🕯️',"Les fervents veulent brûler tous les livres de magie.", C('Les laisser',E(-15,0,0,10)), C('Les arrêter',E(5,0,0,-10)), {suite:1})
+].forEach(c => CARDS.push(c));
+al('crise_corruption:gauche',{corruption:-4}); al('crise_corruption:droite',{corruption:1}); al('crise_mages:gauche',{magie:-3}); al('crise_mages:droite',{magie:2});
+al('crise_sorciers:gauche',{magie:-1}); al('crise_sorciers:droite',{magie:4}); al('crise_junte:gauche',{militaire:-3}); al('crise_junte:droite',{militaire:2});
+al('crise_ducs:gauche',{nobles:-3}); al('crise_ducs:droite',{nobles:1}); al('crise_fervents:gauche',{doctrine:2}); al('crise_fervents:droite',{doctrine:-3});
+cat(['whisper','coin'],'crise_corruption'); cat('crystal','crise_mages','crise_sorciers'); cat(['drums','clang'],'crise_junte','crise_ducs'); cat(['bell','rumble'],'crise_fervents');
+
+/* ---------- Horreur psychologique : prologue, hallucinations, Marque des Cendres ---------- */
+const DEMONSAY = ["Tu n'es pas seul.", "Encore un règne. Encore un échec.", "Je connais ton nom.", "Derrière toi.", "Ferme les yeux.", "Ils sont déjà morts.", "Tout brûlera doucement.", "Tu entends ? Ce sont eux."];
+const tens = () => Math.max(0, Math.min(1, (S.front - 25) / 75 + GAUGES.filter(([g]) => S[g] <= 15 || S[g] >= 85).length * .08));
+function glitch(t){
+  if (!S || Math.random() > tens() * .5) return t;
+  const m = Math.floor(Math.random() * 3);
+  if (m === 0) return t.slice(0, 2) + '-' + t.slice(0, 2) + '-' + t;
+  if (m === 1) return t.split('').map(c => Math.random() < .12 ? rnd(['░', '▒', '▓', 'ʘ', '҉']) : c).join('');
+  return t.replace(/[aeiouéè]/g, c => Math.random() < .5 ? c + '\u0337' : c);
+}
+function whisperMaybe(){
+  if (!S || Math.random() > tens() * .45) return;
+  const el = $('#whisper');
+  el.textContent = Math.random() < .3 ? `${S.sov.name}…` : rnd(DEMONSAY);
+  el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
+}
+if (typeof setInterval === 'function') setInterval(() => {
+  if (!S || tens() < .15 || Math.random() > tens()) return;
+  ['#text', '#btnL', '#btnR'].forEach(q => { const e = $(q); e.classList.add('gl'); setTimeout(() => e.classList.remove('gl'), 300); });
+}, 2600);
+function markAdj(g, v){
+  const m = S.marque;
+  return !m || m.t <= 0 || m.g !== g ? v : (m.mode === 'gele' ? 0 : v * 2);
+}
+function strike(){
+  if (S.marque && S.marque.t > 0) return;
+  const g = rnd(G), mode = Math.random() < .5 ? 'gele' : 'brule', nm = GAUGES.find(x => x[0] === g)[2];
+  const dur = pas('conjoint') ? 2 : 3;
+  S.marque = {g, mode, t:dur, wipe:0};
+  const t = mode === 'gele' ? `🌑 La Marque des Cendres fige votre jauge « ${nm} » : plus rien ne bouge (${dur} tours).` : `🔥 La Marque des Cendres brûle votre jauge « ${nm} » : chaque variation est doublée (${dur} tours).`;
+  $('#narr').textContent = ($('#narr').textContent + ' ' + t).trim();
+  S.journal.push({an: 400 + S.turn, t});
+  const ge = $(`.gauge[data-g=${g}]`);
+  ge.classList.remove('hit'); void ge.offsetWidth; ge.classList.add('hit');
+  setTimeout(() => ge.classList.remove('hit'), 1000);
+  tone(58, .7, 'sawtooth', 32, 10, .17); later(() => noise(.55, 800, .2), 40); later(() => tone(190, .25, 'square', 70, 0, .1), 90);
+  if (navigator.vibrate) navigator.vibrate([90, 40, 140]);
+}
+function marqueTick(ch){
+  if (S.marque) { S.marque.t--; if (S.marque.t <= 0) S.marque = null; }
+  const neg = G.reduce((a, g) => a + Math.min(0, ch.effets[g] || 0), 0);
+  if (!S.marque && ((S.front >= 40 && Math.random() < (S.front - 35) / 500) || (neg <= -20 && S.front >= 15 && Math.random() < .5))) strike();
+}
+let purgeArmed = false;
+$('#gauges').addEventListener('click', e => {
+  const ge = e.target.closest ? e.target.closest('.gauge') : null;
+  if (!ge || !S) return;
+  const g = ge.dataset.g, m = S.marque && S.marque.t > 0 ? S.marque : null;
+  if (m && g === m.g) {
+    if (S.mats.herbe >= 1) { S.mats.herbe--; S.marque = null; purgeArmed = false; toast('🌿 Une herbe purifie la Marque des Cendres.'); updateGauges(); return; }
+    purgeArmed = true;
+    return toast("Purification : touchez une AUTRE jauge pour lui sacrifier 10 points (ou attendez la fin de la Marque).");
+  }
+  if (m && purgeArmed) {
+    const nm = GAUGES.find(x => x[0] === g)[2];
+    if (S[g] < 25) return toast(`« ${nm} » est trop basse pour être sacrifiée (25 minimum).`);
+    S[g] -= 10; S.marque = null; purgeArmed = false;
+    toast(`🕯️ Vous sacrifiez 10 points de « ${nm} » : la Marque se dissipe.`); updateGauges(); return;
+  }
+  if (ge.title) toast(ge.title);
+});
+Object.assign(FX_EXTRA, {
+  st_marque: s => strike(),
+  st_folie: s => { Object.keys(s.comp).forEach(k => { s.comp[k] = Math.max(0, s.comp[k] - 8); }); },
+  st_berceau: s => { const k = s.enfant ? 'enfant' : s.conjoint ? 'conjoint' : null; if (k && Math.random() < .5) s.comp[k] = Math.max(0, s.comp[k] - 25); }
+});
+CARDS.push(K('souffle_cendres','Le Souffle des Cendres','🕯️', s => {
+  let p = 0; try { p = (JSON.parse(localStorage.getItem('royaume_v1_rec')) || {}).p || 0; } catch (e) {}
+  return `Les bougies du palais s'éteignent une à une. Une voix de braise murmure : « ${s.sov.name}… ${s.sov.gender === 'Reine' ? 'ma reine' : 'mon roi'} sans couronne. ` +
+    (p ? `Je me souviens de tes ${p} échecs. ` : 'Je me souviens de tous tes échecs. ') + 'Tu mourras encore, et je serai là. »';
+}, C('Trembler en silence', E(-5,0,-5,-10)), C("Défier l'ombre", E(5,5), ['st_marque']), {spe:1}));
+FR['souffle_cendres:droite'] = 8; al('souffle_cendres:droite', {militaire:1});
+[
+  K('miroir_supplices','Le Miroir des Supplices','🪞',"Dans la salle du trône, le miroir magique montre les visages torturés de tous les souverains morts avant vous. L'un d'eux vous ressemble.",
+    C('Le briser',E(-10,0,0,5)), C("S'y mirer",E(10,0,0,-5,10),['st_folie'],[],"Le miroir vous a emporté : vous avez rejoint les visages.",.2), {si:s => s.turn >= 10 && s.front >= 10}),
+  K('festin_cendres','Le Festin de Cendres','🗿',"Vous entrez dans la grande salle : tous vos courtisans sont pétrifiés en statues de cendre. Le Démon vous attend, assis sur votre trône.",
+    C('Fuir en hurlant',E(0,-5,0,-10),['st_marque']), C("S'asseoir à ses côtés",E(15,0,0,-15,5),[],[],"Le Démon vous a servi en dessert.",.15), {si:s => s.turn >= 25 && s.front >= 25}),
+  K('echo_berceau',"L'Écho du Berceau",'👶', s => `Une voix gémissante appelle au secours derrière la porte de vos appartements. Elle imite ${s.enfant ? s.enfant.nom : s.conjoint ? s.conjoint.name : 'un proche'}.`,
+    C('Ouvrir la porte',E(0,0,0,-5),['st_marque'],[],"Ce n'était pas votre proche. La porte s'est refermée pour toujours.",.45), C("Ordonner aux gardes de frapper l'ombre",E(0,-5,0,-5),['st_berceau']), {si:s => s.turn >= 15})
+].forEach(c => CARDS.push(Object.assign(c, {ctx:true})));
+FR['miroir_supplices:droite'] = 4; FR['festin_cendres:droite'] = 8; FR['festin_cendres:gauche'] = 3; al('festin_cendres:droite', {corruption:3});
+GRANT['miroir_supplices:gauche'] = ['maudit'];
+Object.assign(NARR, {
+  souffle_cendres:["Vos genoux claquent. La voix rit doucement.","Les flammes pourpres reculent… un instant."],
+  miroir_supplices:["Les éclats se mettent à murmurer. Sept règnes de malheur.","L'un des visages vous sourit. Il connaît votre nom."],
+  festin_cendres:["La porte se referme derrière vous. Les statues tournent la tête.","Le Démon pousse une coupe vers vous : elle est tiède."],
+  echo_berceau:["La voix hurle votre nom. Puis plus rien.","Un cri humain, puis le silence. Vous ne saurez jamais."]
+});
+SND.souffle_cendres = ['demon', 'whisper']; SND.miroir_supplices = ['ghost', 'rumble']; SND.festin_cendres = ['rumble', 'whisper']; SND.echo_berceau = ['baby', 'whisper'];
+const _play = play;
+play = function(c){
+  _play(c);
+  if (/^(emissaire|pacte|echo_demon|lettre_demon|souffle|miroir_supp|festin|echo_berceau|possession|trahison|demon_ecaille|fin_choix|annonce_guerre|guerre_finale|presage)/.test(c.id)) {
+    later(() => tone(48 + Math.random() * 14, 1.7, 'sawtooth', 36, 4, .09), 150);
+    later(() => noise(1.4, 1100, .05), 450);
+  }
+};
+
+/* ---------- Infobulle éphémère ---------- */
+function toast(msg){
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
+}
+
+/* ---------- 4 nouvelles cartes ---------- */
+FX_EXTRA.st_alchimie = s => {
+  const ok = Math.random() < .5, d = adj(markAdj('citoyens', ok ? 10 : -10));
+  s.citoyens = Math.max(0, Math.min(100, s.citoyens + (ok ? markAdj('citoyens', 10) : d)));
+  toast(ok ? '🍷 La fontaine coule du vin : le peuple exulte ! (+10 citoyens)' : '☠️ La fontaine crache de l\'acide : le peuple hurle ! (−10 citoyens)');
+};
+sf('alchimiste_turbulent:gauche', 'st_alchimie');
+al('marche_voleurs:droite', {corruption:1});
+[
+  K('colporteur_songes','Marchand','🔮',"Je vends des rêves d'or et de gloire… pour quelques souvenirs.", C('Acheter un rêve',E(10,0,-10)), C('Le chasser',E(0,0,5))),
+  K('chorale_ombres','Spectre','👻',"Nos voix s'unissent pour votre fête, Majesté. Voulez-vous entendre le futur ?", C('Écouter',E(0,0,0,-5,10)), C('Les bannir',E(0,5))),
+  K('alchimiste_turbulent','Alchimiste','🧪',"Mon élixir va transformer l'eau de la fontaine en vin ! Bon… ou en acide.", C('Financer',E(0,0,-10)), C('Interdire',E(-5))),
+  K('marche_voleurs','Contrebandier','🏴‍☠️',"On a récupéré un chargement entier de provisions tombé d'une charrette royale.", C('Les confisquer',E(0,0,5,10)), C('Partager en secret',E(0,0,15)))
+].forEach(c => CARDS.push(c));
+Object.assign(NARR, {
+  colporteur_songes:["Le colporteur disparaît, sa boutique avec lui.","Vous rêvez d'or toute la nuit. Au matin, un souvenir manque."],
+  chorale_ombres:["Les voix s'éteignent en un soupir.","Le futur chante… et ce n'est pas une berceuse."],
+  alchimiste_turbulent:["L'alchimiste rempoche ses fioles, vexé.","Tout le royaume retient son souffle devant la fontaine."],
+  marche_voleurs:["Les provisions sont distribuées sous les acclamations.","Quelques sacs disparaissent dans les poches de la garde."]
+});
+cat(['crystal','whisper'],'colporteur_songes'); cat(['ghost','chimes'],'chorale_ombres'); cat(['fire','crystal'],'alchimiste_turbulent'); cat(['coin','whisper'],'marche_voleurs');
+
+/* ---------- Passifs des compagnons (affection > 80) ---------- */
+const PASSIFS = {
+  veyron:  {nom:'Sceaux de Veyron', d:'La marche du Démon est ralentie de 0,1 par tour.'},
+  kaldrek: {nom:'Intendance de Kaldrek', d:'Fortifier, reconquérir et recruter coûtent 5💰 de moins.'},
+  maldrek: {nom:'Caisses noires de Maldrek', d:'+1 argent tous les 3 tours.'},
+  valmire: {nom:'Soutien des ducs', d:'+1 citoyens tous les 4 tours.'},
+  conjoint:{nom:'Foyer protecteur', d:'La Marque des Cendres ne dure que 2 tours.'}
+};
+const pas = k => !!S && !!S.comp && S.comp[k] > 80 && !S.dead[k] && !S.poss[k] && (k !== 'conjoint' || !!S.conjoint);
+function passifTick(key){
+  Object.keys(PASSIFS).forEach(k => {
+    const on = pas(k);
+    if (on && !S.pasSeen[k]) {
+      S.pasSeen[k] = true;
+      toast(`🌟 Passif débloqué — ${PASSIFS[k].nom} : ${PASSIFS[k].d}`);
+      S.journal.push({an: 400 + S.turn, t: `🌟 ${PASSIFS[k].nom}`});
+    }
+    if (!on) S.pasSeen[k] = false;
+  });
+  if (pas('kaldrek') && /^(fort_|reconq_|recrutement).*:droite$/.test(key)) S.argent = Math.min(100, S.argent + 5);
+  if (pas('maldrek') && S.turn % 3 === 0) S.argent = Math.min(100, S.argent + 1);
+  if (pas('valmire') && S.turn % 4 === 0) S.citoyens = Math.min(100, S.citoyens + 1);
+}
+
+/* ---------- Régions vivantes : micro-crises ciblées ---------- */
+function microCrise(){
+  if (S.turn - (S.microT || -99) < 8) return;
+  const r = rnd(Object.keys(S.reg)), x = S.reg[r];
+  if (x.lost || S.queue.some(q => q.id === 'micro_' + r)) return;
+  if (Math.random() < (x.loy < 50 ? .45 : .15)) { S.microT = S.turn; S.queue.push({id:'micro_' + r, delai:1}); }
+}
+[
+  ['nord', 'Éclaireur du Nord', '🐺', "Des maraudeurs ravagent la frontière du Nord !", 'Envoyer la cavalerie', E(0,-5,-5), 'Ignorer', E(0,0,0,-5), 'clop'],
+  ['ouest', "Gouverneur de l'Ouest", '🌾', "Les moissonneurs de l'Ouest refusent de travailler : leur paie est en retard.", 'Payer les arriérés', E(0,0,-10,5), 'Réprimer', E(0,-5,0,-10), 'drums'],
+  ['capitale', 'Capitaine du guet', '🏰', "Un incendie dévore les faubourgs de la Capitale.", 'Mobiliser les pompiers', E(0,0,-5,5), 'Laisser brûler', E(0,0,5,-10), 'fire'],
+  ['abysses', 'Pêcheur', '🌊', "Des marées noires déferlent sur les côtes des Abysses.", 'Appeler les mages', E(-5,0,0,5), 'Fermer les ports', E(0,0,-5,-5), 'waves']
+].forEach(([r, who, ico, txt, l, el, rr, er, snd]) => {
+  CARDS.push(K('micro_' + r, who, ico, txt, C(l, el, ['st_rgok_' + r]), C(rr, er, ['st_rgno_' + r]), {suite:1}));
+  FX_EXTRA['st_rgok_' + r] = s => { s.reg[r].loy = Math.min(100, s.reg[r].loy + 12); };
+  FX_EXTRA['st_rgno_' + r] = s => { s.reg[r].loy = Math.max(0, s.reg[r].loy - 12); };
+  SND['micro_' + r] = snd;
+});
+
+/* ---------- Carnet : suivi de la Lame sacrée, d'un règne à l'autre ---------- */
+function lameLine(){
+  const v = loadVault(), done = v.reliques.includes('lame');
+  const L = [['frag1', 'Garde', "Le fer attend ceux qui confient leurs lames aux soldats…"],
+    ['frag2', 'Lame', "Un gardien d'os veille l'épée d'un roi oublié, sous la terre…"],
+    ['frag3', 'Pommeau', "Au-delà des mers, ou dans la voix d'une ombre qui sait où dort la lame…"]];
+  const n = L.filter(([id]) => v.reliques.includes(id)).length;
+  const hint = hasClue('c300') && has('ecaille') && !done ? ' ⚔ Le symbole de ton ancêtre résonne avec l\'Écaille : une forge cachée t\'attend.' : '';
+  return `<li>🗡️ Lame sacrée ${done ? '— forgée ✔' : `(${n}/3 fragments · un seul par règne)`}<br><span style="opacity:.85">` +
+    (done ? 'Elle ne ment jamais.' : L.map(([id, nom, h]) => v.reliques.includes(id) ? `✔ ${nom}` : `✘ ${nom} — ${h}`).join('<br>') + hint) + '</span></li>';
+}
+
+/* ---------- La Mort a toujours le dernier mot ---------- */
+const MORT_SAYS = [
+  "Encore un roi qui pensait être différent des autres…", "Tes ancêtres m'ont dit la même chose.", "Une couronne de plus pour ma collection.",
+  "Tu étais pourtant si sûr de toi.", "Ne t'inquiète pas : je te garde une place chaude.", "J'ai connu des règnes plus courts. Mais pas beaucoup.",
+  "Le trône est confortable, n'est-ce pas ? Dommage que tu n'aies pas eu le temps de t'y habituer.", "Tout le monde a un plan, jusqu'à ce que je frappe à la porte.",
+  "Allons, ne fais pas cette tête. Tu reviendras. C'est bien là le problème.", "Tu as bien joué. Enfin… tu as joué.", "Le prochain sera meilleur. Ils disent tous ça.",
+  "Je ne prends jamais de vacances, Majesté."
+];
+
+/* ---------- Étincelles de forge ---------- */
+function forgeSparks(){
+  fxGoldUntil = fxForceUntil = Date.now() + 3500;
+  fxMode = 'spore';
+  for (let i = 0; i < 45; i++) fxSpawn();
+  [[523, 0], [659, 120], [784, 240], [1047, 380], [1568, 560]].forEach(([f, ms]) => later(() => tone(f, .5, 'triangle', f, 0, .08), ms));
+  later(() => tone(2093, 1, 'sine', 2093, 0, .04), 760);
+}
+
+/* ---------- Anti-répétition : une carte ne revient pas avant COOLDOWN tours ---------- */
+const COOLDOWN = 20;
+const cool = id => S.turn - (S.last[id] === undefined ? -99 : S.last[id]) < COOLDOWN;
+
+/* ---------- Rejouabilité : collection et teasing de fin ---------- */
+const TEASE = {
+  vic: "Le Démon est tombé… mais ses fidèles se prosternent encore ailleurs. Que murmure le pacte à celui qui plie le genou ? Et que chante la Lame que tu n'as jamais forgée ?",
+  vraie: "La Lame est forgée, le Démon scellé à jamais. Reste à savoir ce que promettent les cendres à ceux qui s'agenouillent… ou à ceux qui meurent debout.",
+  heraut: "Tu as plié le genou. Le Sceau du Héraut t'attend au Sanctuaire. Mais sais-tu ce que tu aurais pu forger, si tu avais osé lever la Lame ?",
+  baroud: "Tu es mort debout. Ton héritage dort au Sanctuaire : équipe-le, et reviens. Une autre voie attend ceux qui apprennent des cendres, et les fragments de la Lame ne se cherchent pas seuls.",
+  defaite: "Les cendres retombent. Chaque règne perdu laisse une trace : retourne au Sanctuaire, et essaie une autre voie."
+};
+function endExtras(kind){
+  const got = gAch(), v = loadVault();
+  const fins = ['vic', 'heraut', 'baroud'].filter(a => got.includes(a)).length;
+  const rel = v.reliques.filter(r => RELICS[r]).length, nr = Object.keys(RELICS).length;
+  $('#collect').innerHTML = `📜 Fins explorées : <b>${fins}/3</b> · 🗝️ Reliques du Sanctuaire : <b>${rel}/${nr}</b> · 🏆 Succès validés : <b>${got.length}/${ACH.length}</b>`;
+  $('#teaser').textContent = fins === 3 && got.length === ACH.length && rel === nr ? "Tu as tout vu. Le Démon s'incline… jusqu'à la prochaine ombre." : (TEASE[kind] || '');
+}
+
+const KEY = 'royaume_v1';
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({...S, played:[...S.played], card:null})); } catch (e) {} }
+const SAVE_V = 6;
+const isObj = v => v && typeof v === 'object' && !Array.isArray(v) && !(v instanceof Set);
+function mergeDef(def, sv){
+  if (sv === undefined || sv === null) return def;
+  if (!isObj(def) || !isObj(sv)) return Array.isArray(def) && !Array.isArray(sv) ? def : (typeof def === 'number' && typeof sv !== 'number' ? def : sv);
+  const out = {};
+  for (const k of new Set([...Object.keys(def), ...Object.keys(sv)])) out[k] = k in sv ? mergeDef(def[k], sv[k]) : def[k];
+  return out;
+}
+/* Fusionne toute ancienne sauvegarde avec l'état par défaut actuel : aucune propriété manquante, aucune donnée invalide */
+function loadSave(){
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY));
+    if (!isObj(d)) return null;
+    const m = mergeDef(newState((d.sov && d.sov.name) || '', (d.sov && d.sov.gender) || 'Roi'), d);
+    m.played = new Set(Array.isArray(d.played) ? d.played : []);
+    m.card = null;
+    m.queue = m.queue.filter(q => q && typeof q.id === 'string' && byId(q.id));
+    m.deck = m.deck.filter(id => byId(id)); m.bans = m.bans.filter(id => byId(id));
+    m.statuts = m.statuts.filter(x => x && ST[x.id]);
+    m.flags = m.flags.filter(f => typeof f === 'string');
+    m.v = SAVE_V;
+    return m;
+  } catch (e) { return null; }
+}
+function record(win){
+  try {
+    const r = JSON.parse(localStorage.getItem(KEY + '_rec')) || {v:0, p:0};
+    r.p++; if (win) r.v++;
+    localStorage.setItem(KEY + '_rec', JSON.stringify(r));
+    return r;
+  } catch (e) { return {v:0, p:0}; }
+}
+
+const DEATHS = {
+  magie:    ["Les mages ont retiré leur protection : un sort de ménage mal placé vous a transformé en tabouret.", "Les mages ont pris le pouvoir et vous ont empoisonné… avec une tisane trop forte."],
+  armee:    ["Sans armée, un canard enragé a envahi le château. Vous avez perdu contre un canard.", "Votre général a pris le trône. Vous êtes désormais son repose-pieds officiel."],
+  argent:   ["Le trésor est vide : vous avez vendu le trône, et l'acheteur y a ajouté votre tête.", "Étouffé sous votre propre trésor : une avalanche de pièces d'or vous a achevé."],
+  citoyens: ["Plus un seul citoyen ! Les cochons royaux, affamés, vous ont dévoré.", "Le peuple vous a destitué… puis vous a servi en plat principal au banquet de la révolution."]
+};
+const NAMES = {
+  Roi:   ["Alexandre","Cyril","Émile","Gérard","Aldric","Thibault"],
+  Reine: ["Béatrice","Dorothée","Fanny","Hélène","Elara","Isaure"]
+};
+const rnd = a => a[Math.floor(Math.random()*a.length)];
+const person = () => ({name: rnd(NAMES[rnd(['Roi','Reine'])])});
+const FX = {
+  marie_alliance: s => { s.conjoint = person(); s.terres++; },
+  marie_amour: s => { s.conjoint = person(); },
+  amante: s => { s.amante = person(); },
+  rompt_amante: s => { s.amante = null; },
+  st_cure: s => { s.statuts = s.statuts.filter(x => x.id !== 'maudit'); },
+  heritier: s => {
+    s.heritier = true;
+    if (!s.enfant) { const g = rnd(['Roi','Reine']); s.enfant = {nom: rnd(NAMES[g]), gender: g, ne: s.turn}; }
+  }
+};
+Object.assign(FX, FX_EXTRA);
+const DIFF = {Facile:.7, Normal:1, Difficile:1.3};
+const adj = v => {
+  if (v >= 0) return v;
+  let m = DIFF[S.diff] || 1;
+  if (S.statuts && S.statuts.some(x => x.id === 'maudit')) m *= 1.5;
+  return Math.round(v * m);
+};
+
+/* ---------- État ---------- */
+let S = null, locked = false;
+const title = s => s.gender + ' ' + s.name;
+const newSovereign = () => { const gender = rnd(['Roi','Reine']); return {name: rnd(NAMES[gender]), gender, age0: 22 + Math.floor(Math.random() * 10)}; };
+const show = id => document.querySelectorAll('.screen').forEach(e => e.classList.toggle('on', e.id === id));
+
+function newState(name, gender){
+  return {magie:50, armee:50, argent:50, citoyens:50, flags:[], turn:1, reign:1, reignStart:1,
+          sov:{name: name || (gender === 'Roi' ? 'Aldric' : 'Elara'), gender}, played:new Set(), queue:[], card:null, quete:0, terres:2, pertes:[], conjoint:null, amante:null, pouvoir:{nom:rnd(POWERS).nom, used:false}, diff:'Normal', chronique:[], heritier:false, lastDeath:null, journal:[], succes:[], enfant:null, statuts:[], align:{magie:0, militaire:0, doctrine:0, nobles:0, corruption:0}, amulette:false, fragRun:false, relique:null,
+          reg:newReg(), comp:{veyron:50, kaldrek:50, conjoint:50, enfant:50, maldrek:50, valmire:50}, sauve:false, deck:[], bans:[], deckDone:[],
+          mats:{herbe:0, ecaille:0, fragment:0, cristal:0}, perm:{armee:0, citoyens:0, magie:0, argent:0}, crafted:[], lameOk:false, front:0, poss:{}, possSeen:{}, susp:{}, tell:{}, dead:{}, gen:{}, supreme:0, alCrisis:{}, marque:null, pasSeen:{}, last:{}, v:SAVE_V};
+}
+
+/* ---------- Moteur ---------- */
+const pool = () => CARDS.filter(c => !c.special && !c.suiteSeule && (!c.condition || c.condition(S)) && (c.repetable || !S.played.has(c.id)) && !S.bans.includes(c.id) && !cool(c.id));
+
+function pickCard(){
+  if (S.turn === 1 && S.reign === 1 && !S.played.has('souffle_cendres')) return byId('souffle_cendres');
+  if (S.supreme && !S.played.has('fin_choix')) return byId('fin_choix');
+  if (S.front >= 100 || S.turn >= MAX_TURNS) return byId('guerre_finale');
+  if ((S.front >= 80 || S.turn >= 320) && !S.played.has('annonce_guerre')) return byId('annonce_guerre');
+  if (S.turn % 50 === 0 && S.turn < MAX_TURNS && !S.played.has('enigme_' + S.turn)) return byId('enigme_' + S.turn);
+  let card;
+  const ready = S.queue.find(q => q.delai <= 0 && !cool(q.id));
+  if (ready){
+    S.queue = S.queue.filter(q => q !== ready && !(q.id === ready.id && q.delai <= 0));
+    card = byId(ready.id);
+  } else {
+    const dk = S.deck.filter(id => byId(id) && !cool(id) && !S.played.has(id) && !S.bans.includes(id) && (!byId(id).condition || byId(id).condition(S)));
+    let p = pool();
+    if (dk.length && Math.random() < .25) p = [byId(dk[0])];
+    const cx = S.turn - (S.lastCtx || 0) >= (S.front >= 60 ? 3 : 5) ? CARDS.filter(c => c.ctx && c.condition(S) && !S.bans.includes(c.id) && !cool(c.id)) : [];
+    if (cx.length && Math.random() < .45 + S.front / 300) { p = [rnd(cx)]; S.lastCtx = S.turn; }
+    if (!p.length){
+      CARDS.forEach(c => { if (!c.special && !c.suiteSeule) S.played.delete(c.id); });
+      p = pool();
+    }
+    if (!p.length) p = CARDS.filter(c => !c.special && !c.suiteSeule && (!c.condition || c.condition(S)) && !S.bans.includes(c.id))
+      .sort((a, b) => (S.last[a.id] ?? -99) - (S.last[b.id] ?? -99)).slice(0, 6);
+    card = p[Math.floor(Math.random()*p.length)];
+  }
+  S.queue.forEach(q => q.delai--);
+  return card;
+}
+
+function updateGauges(){
+  GAUGES.forEach(([g]) => { $(`.gauge[data-g=${g}] .fill`).style.height = S[g] + '%'; });
+  $('#head').textContent = `An ${400 + S.turn} — Tour ${S.turn}/${MAX_TURNS} — Règne ${S.reign} — ${title(S.sov)}, ${(S.sov.age0 || 25) + S.turn - S.reignStart} ans` + (S.sov.parent ? ` (succède à ${S.sov.parent})` : '');
+  GAUGES.forEach(([g]) => $(`.gauge[data-g=${g}] .bar`).classList.toggle('danger', S[g] <= 15 || S[g] >= 85));
+  const war = S.flags.includes('frontiere_en_feu') || S.flags.includes('province_en_revolte');
+  const bg = war ? '#3a0f14' : S.turn - (S.pesteT || -99) < 15 ? '#12261a' : S.argent >= 60 && S.citoyens >= 60 ? '#3a2f0f' : '#1d1530';
+  if (document.body) document.body.style.background = `radial-gradient(ellipse at top,${bg},#0c0a12 65%)`;
+  if (document.body && document.body.classList) document.body.classList.toggle('crit', GAUGES.some(([g]) => S[g] <= 15 || S[g] >= 85));
+  $('#marchDemon').style.left = S.front + '%'; $('#marchFill').style.width = S.front + '%';
+  fxMode = Date.now() < fxForceUntil ? 'spore' : (S.flags.includes('frontiere_en_feu') || S.front >= 60) ? 'ash' : S.magie >= 70 ? 'spore'
+    : (S.flags.includes('routes_fermees') || S.flags.includes('province_en_revolte') || S.turn - (S.pesteT || -99) < 15) ? 'rain' : 'none';
+  const bd = [], B = (ico, txt, tip, cls = '') => bd.push(`<span class="bd ${cls}" title="${tip}">${ico} ${txt}</span>`);
+  B('⚡', `${Math.min(S.quete, 50)}/50`, 'Savoir contre le Démon : 50 pour pouvoir le blesser.', S.quete >= 50 ? 'good' : '');
+  if (S.conjoint) B('💍', S.conjoint.name, `Conjoint · affection ${S.comp.conjoint}/100`, S.comp.conjoint <= 25 ? 'warn' : '');
+  if (S.amante) B('💋', S.amante.name, 'Votre amante : un secret fragile.', 'warn');
+  if (S.enfant) B('👦', `${S.enfant.nom} ${S.turn - S.enfant.ne} ans`, `Héritier · affection ${S.comp.enfant}/100`);
+  B('🏞️', S.terres + (S.pertes.length ? ` ⚠️${S.pertes.length}` : ''), `${S.terres} terre(s)` + (S.pertes.length ? ` · ${S.pertes.length} perdue(s) : de l'or fuit un tour sur deux` : ''), S.pertes.length ? 'warn' : '');
+  S.flags.filter(f => ETAT[f]).forEach(f => B('🔥', f.replace(/_/g, ' '), "État régional : il ronge une jauge tant qu'il dure.", 'warn'));
+  S.statuts.forEach(x => B(ST[x.id].ico, `${ST[x.id].nom} ${x.t}`, ST[x.id].msg, ['maudit', 'corrompu', 'magie_bannie', 'ducs_puissants', 'impie'].includes(x.id) ? 'warn' : 'good'));
+  GAUGES.forEach(([g]) => {
+    const bar = $(`.gauge[data-g=${g}] .bar`), m = S.marque && S.marque.t > 0 && S.marque.g === g;
+    bar.classList.toggle('frozen', !!(m && S.marque.mode === 'gele')); bar.classList.toggle('burnt', !!(m && S.marque.mode === 'brule'));
+  });
+  if (S.marque && S.marque.t > 0) B('🌑', `${S.marque.mode === 'gele' ? 'Gelée' : 'Brûlée'} ${S.marque.t}`, "Marque des Cendres : touchez la jauge couverte de suie, puis sacrifiez 10 points d'une autre jauge (ou utilisez une 🌿 herbe).", 'warn');
+  GAUGES.forEach(([g]) => {
+    const ge = $(`.gauge[data-g=${g}]`), fl = S.statuts.filter(x => ST[x.id].floor && ST[x.id].floor[0] === g);
+    const lv = ge.querySelector('.fl');
+    lv.style.display = fl.length ? 'block' : 'none';
+    lv.style.bottom = (fl.length ? Math.max(...fl.map(x => ST[x.id].floor[1])) : 0) + '%';
+    ge.querySelector('.sh').textContent = fl.length ? '🛡️' : '';
+    ge.title = fl.map(x => `Protégé par ${ST[x.id].nom} : ne peut descendre sous ${ST[x.id].floor[1]}`).join(' · ');
+  });
+  Object.keys(PASSIFS).filter(pas).forEach(k => B('🌟', PASSIFS[k].nom, PASSIFS[k].d, 'good'));
+  $('#badges').innerHTML = bd.join('');
+  if (document.body && document.body.classList) document.body.classList.toggle('tense', S.front > 50);
+  const pw = POWERS.find(x => x.nom === S.pouvoir.nom) || POWERS[0];
+  $('#pwr').textContent = S.pouvoir.used ? '⛔ Pouvoir épuisé ce règne' : '✨ ' + pw.nom;
+  $('#pwr').classList.toggle('spent', !!S.pouvoir.used);
+  $('#pwr').title = S.pouvoir.used ? 'Utilisé : le pouvoir revient avec le prochain règne.' : `${pw.nom} : ${pw.d} (une fois par règne)`;
+}
+
+function showCard(){
+  S.card = pickCard();
+  S.played.add(S.card.id);
+  S.last[S.card.id] = S.turn;
+  const pmx = /^possession_(.+)/.exec(S.card.id); if (pmx) S.possSeen[pmx[1]] = true;
+  if (/peste|famine/.test(S.card.id)) S.pesteT = S.turn;
+  const c = S.card, el = $('#card');
+  $('#portrait').innerHTML = PORTRAITS[c.personnage] ? `<img src="${PORTRAITS[c.personnage]}" alt="" height="90">` : c.portrait;
+  const nk = NAMEKEY[c.personnage];
+  $('#who').textContent = c.personnage + (nk && S.gen[nk] > 1 ? ' ' + ROM[S.gen[nk]] : '');
+  const pk = /^possession_(.+)/.exec(c.id);
+  $('#portrait').classList.toggle('poss', !!(pk && S.tell[pk[1]]));
+  if (document.body && document.body.classList) document.body.classList.toggle('prologue', c.id === 'souffle_cendres');
+  const gk = /^enigme_/.test(c.id) ? 'c' + c.id.slice(7) : null;
+  const gl = GL[c.id] || (gk && hasClue(gk) ? CL[gk].g : '');
+  $('#glyph').textContent = gl;
+  $('#glyph').className = gl && Object.keys(CL).some(k => CL[k].g === gl && hasClue(k)) ? 'known' : '';
+  $('#text').textContent = typeof c.texte === 'function' ? c.texte(S) : c.texte;
+  $('#btnL').textContent = '← ' + glitch(c.gauche.label);
+  $('#btnR').textContent = glitch(c.droite.label) + ' →';
+  updateGauges();
+  frontFeedback();
+  el.style.transition = 'none';
+  el.style.transform = 'scale(.95)';
+  el.style.opacity = 0;
+  void el.offsetWidth;
+  el.style.transition = 'transform .25s, opacity .25s';
+  el.style.transform = '';
+  el.style.opacity = 1;
+  save();
+  play(c);
+  whisperMaybe();
+  if (!ambT) ambT = setInterval(ambient, 5000);
+}
+
+function resolve(side){
+  const ch = S.card[side];
+  S.f0 = S.front; purgeArmed = false;
+  G.forEach(g => { S[g] = Math.max(0, Math.min(100, S[g] + adj(markAdj(g, ch.effets[g] || 0)))); });
+  S.quete = Math.max(0, Math.min(100, S.quete + (ch.effets.quete || 0)));
+  ch.flags.forEach(f => { if (FX[f]) FX[f](S); if (!S.flags.includes(f)) S.flags.push(f); });
+  const key = S.card.id + ':' + side;
+  const al = AL[key];
+  if (al) for (const k in al) S.align[k] += al[k];
+  S.front = Math.max(0, Math.min(100, S.front + MARCH_SPEED - (pas('veyron') ? .1 : 0) + (FR[key] || 0) - (ch.effets.quete || 0) * .2));
+  const afx = AF[key];
+  if (afx) for (const k in afx) S.comp[k] = Math.max(0, Math.min(100, S.comp[k] + afx[k]));
+  (SETF[key] || []).forEach(f => { if (FX[f]) FX[f](S); if (!S.flags.includes(f)) S.flags.push(f); });
+  ch.suite.concat(CHAIN[key] || []).forEach(s => S.queue.push({id: typeof s.id === 'function' ? s.id(S) : s.id, delai: s.delai || 0}));
+  const mm = ch.mort ? [ch.mort, ch.p] : MORT[key];
+  S.pm = mm && Math.random() < mm[1] ? mm[0] : null;
+  const nr = NARR[S.card.id], ph = nr ? nr[side === 'gauche' ? 0 : 1] : '';
+  $('#narr').textContent = ph;
+  if (ph) S.journal.push({an: 400 + S.turn, t: ph});
+  if (S.pertes.length && S.turn % 2 === 0) S.argent = Math.max(0, S.argent - S.pertes.length);
+  for (const f in ETAT) if (S.flags.includes(f) && S.turn % ETAT[f][1] === 0) S[ETAT[f][0]] = Math.max(0, S[ETAT[f][0]] - 1);
+  S.statuts.forEach(x => { const tk = ST[x.id].tick; if (tk && S.turn % tk[0] === 0) S[tk[1]] = Math.max(0, Math.min(100, S[tk[1]] + tk[2])); });
+  S.statuts.forEach(x => x.t--);
+  S.statuts = S.statuts.filter(x => x.t > 0);
+  (GRANT[S.card.id + ':' + side] || []).forEach(grant);
+  S.statuts.forEach(x => { const f = ST[x.id].floor; if (f) S[f[0]] = Math.max(S[f[0]], f[1]); });
+  for (const f of S.flags) if (DECKADD[f] && !S.deckDone.includes(f)) { S.deck.push(...DECKADD[f]); S.deckDone.push(f); }
+  const mt = MAT[key];
+  if (mt) {
+    for (const k in mt) S.mats[k] += mt[k];
+    $('#narr').textContent += ' ⚗️ ' + Object.keys(mt).map(k => '+' + mt[k] + ' ' + MATN[k]).join(' ');
+  }
+  if (S.turn % 3 === 0) tickRegions();
+  if (S.turn % 5 === 0) alignTick();
+  frontEvents();
+  possessionTick();
+  marqueTick(ch);
+  passifTick(key);
+  if (CG[key]) findClue(CG[key]);
+  if (/^enigme_/.test(S.card.id)) enigmeResult(side);
+  if (VG[key]) gain(VG[key]);
+  if (FG.includes(key)) gainFrag();
+  checkAch();
+  clearHints();
+  updateGauges();
+  if (S.card.id === 'fin_choix') return supremeEnd(side);
+  if (S.card.id === 'guerre_finale') return endGame();
+  S.turn++;
+  const g = G.find(k => S[k] <= 0 || S[k] >= 100);
+  if (S.pm) { const t = S.pm; S.pm = null; if (saved()) return showCard(); return death(null, 0, t); }
+  if (g && !S.amulette && saved()) { S[g] = S[g] >= 100 ? 70 : 30; return showCard(); }
+  if (g && S.amulette) {
+    S.amulette = false;
+    S[g] = S[g] >= 100 ? 70 : 30;
+    $('#narr').textContent = "🌀 L'Amulette des Abysses vous arrache à la mort… et se brise.";
+    S.journal.push({an: 400 + S.turn, t: "🌀 L'Amulette des Abysses vous a sauvé."});
+    return showCard();
+  }
+  if (g) return death(g, S[g] >= 100 ? 1 : 0);
+  showCard();
+}
+
+function death(g, hi, txt){
+  $('#deathCause').textContent = txt || DEATHS[g][hi];
+  $('#deathQuote').textContent = '☠️ « ' + rnd(MORT_SAYS) + ' » — la Mort';
+  S.lastDeath = g ? {g, hi} : null;
+  S.chronique.push({t: title(S.sov), n: S.turn - S.reignStart});
+  $('#deathReign').textContent = `${title(S.sov)} a régné ${S.turn - S.reignStart} tour(s). Tour ${S.turn}/${MAX_TURNS}.`;
+  $('#chron').innerHTML = S.chronique.map(c => `<li>${c.t} — ${c.n} tour(s)</li>`).join('');
+  beep(110, .5);
+  show('death');
+}
+
+function nextReign(){
+  S.reign++;
+  S.reignStart = S.turn;
+  const prev = title(S.sov), long = S.chronique.length && S.chronique[S.chronique.length - 1].n >= 15;
+  G.forEach(g => { S[g] = 50; });
+  if (S.lastDeath) S[S.lastDeath.g] = S.lastDeath.hi ? 65 : 35;
+  S.argent += Math.min(15, S.terres * 5);
+  G.forEach(g => { S[g] = Math.min(95, S[g] + (S.perm[g] || 0)); });
+  S.sauve = false; S.f0 = undefined;
+  ['veyron', 'kaldrek', 'maldrek', 'valmire'].forEach(k => {
+    const old = S.comp[k], wasDead = S.dead[k];
+    S.gen[k] = (S.gen[k] || 1) + 1; S.dead[k] = false; S.poss[k] = false; S.susp[k] = false; S.possSeen[k] = false;
+    S.comp[k] = Math.max(5, Math.min(95, Math.round(50 + (old - 50) * .6 - (wasDead ? 20 : 0))));
+    S.flags = S.flags.filter(f => f !== 'vendetta_' + k && f !== 'alliance_' + k);
+    if (old <= 20 || wasDead) S.flags.push('vendetta_' + k); else if (old >= 80) S.flags.push('alliance_' + k);
+  });
+  if (long) S.citoyens += 5;
+  if (S.heritier) { S.citoyens += 10; S.heritier = false; }
+  [['edu_arme','armee'], ['edu_magie','magie'], ['edu_peuple','citoyens']].forEach(([f, g]) => {
+    const i = S.flags.indexOf(f);
+    if (i >= 0) { S[g] = Math.min(90, S[g] + 10); S.flags.splice(i, 1); }
+  });
+  S.sov = S.enfant ? {name: S.enfant.nom, gender: S.enfant.gender, age0: S.turn - S.enfant.ne} : newSovereign();
+  S.sov.parent = prev;
+  S.pertes = S.pertes.map(p => ({r: p.r - 1})).filter(p => p.r > 0);
+  S.flags = S.flags.filter(f => f !== 'regne_tyran' && f !== 'regne_fou');
+  ['tyran', 'fou'].forEach(t => {
+    if (S.enfant && S.flags.includes('heritier_' + t)) { S.flags.push('regne_' + t); }
+    S.flags = S.flags.filter(f => f !== 'heritier_' + t);
+  });
+  S.enfant = null;
+  S.journal.push({an: 400 + S.turn, t: `${title(S.sov)} monte sur le trône.`});
+  S.conjoint = null;
+  S.amante = null;
+  S.pouvoir = {nom: rnd(POWERS).nom, used:false};
+  show('game');
+  showCard();
+}
+
+function endGame(){
+  const win = S.quete >= ((has('lame') ? 30 : 50) - (S.lameOk ? 10 : 0) + relBonus()) && S.armee >= 30 && S.magie >= 30;
+  if (!win && !S.supreme) { S.supreme = 1; return showCard(); }
+  const fem = S.sov.gender === 'Reine';
+  const best = Math.max(S.magie, S.armee, S.citoyens);
+  const fin = best === S.magie ? ['par la magie', 'Les sorts de votre règne ont brisé le Démon des cendres.']
+    : best === S.armee ? ['par les armes', 'Vos légions ont enfoncé les rangs du Démon des cendres.']
+    : ['pacifique', 'Le peuple uni a repoussé le Démon des cendres sans verser une goutte de sang.'];
+  $('#endTitle').textContent = win ? (fem ? 'Élue Meilleure Reine du Royaume' : 'Élu Meilleur Roi du Royaume') + ' — victoire ' + fin[0] + (has('lame') ? ' (VRAIE FIN : le Démon est scellé à jamais)' : '') : 'Le royaume est tombé';
+  if (win) { gain('couronne'); if (has('lame')) unlock('vraie_fin'); }
+  if (win) { unlock('vic'); unlock(best === S.magie ? 'vic_magie' : best === S.armee ? 'vic_armes' : 'vic_paix'); }
+  const r = record(win);
+  $('#endTxt').textContent = (win ? fin[1] :
+    (S.quete < 50 ? "Sans le savoir pour le blesser, le Démon a consumé le royaume." : "Vos armées ou votre magie ont cédé : le Démon a consumé le royaume."))
+    + ` Records : ${r.v} victoire(s) sur ${r.p} partie(s).`;
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  $('#totalReigns').textContent = S.reign;
+  $('#chronEnd').innerHTML = S.chronique.concat([{t: title(S.sov) + ' (règne final)', n: S.turn - S.reignStart}]).map(c => `<li>${c.t} — ${c.n} tour(s)</li>`).join('');
+  $('#totalTurns').textContent = MAX_TURNS;
+  $('#flagsOut').textContent = S.flags.filter(f => !/^(st|cr)_/.test(f)).map(f => f.replace(/_/g, ' ')).join(', ') || 'aucun';
+  endExtras(win ? (has('lame') ? 'vraie' : 'vic') : 'defaite');
+  show('end');
+}
+
+/* ---------- Interface : jauges, swipe, clavier ---------- */
+$('#gauges').innerHTML = GAUGES.map(([g, ico, nom]) =>
+  `<div class="gauge" data-g="${g}"><div class="bar"><div class="fill"></div><i class="fl"></i></div><span class="ico">${ico}</span><b class="sh"></b><span>${nom}</span><i class="dot"></i></div>`).join('');
+
+function hints(ch){
+  GAUGES.forEach(([g]) => {
+    const v = ch ? (ch.effets[g] || 0) : 0, d = $(`.gauge[data-g=${g}] .dot`);
+    d.classList.toggle('on', v !== 0);
+    d.classList.toggle('big', Math.abs(v) >= 10);
+  });
+}
+function clearHints(){ hints(null); $('#lab').style.opacity = 0; }
+
+const card = $('#card');
+let x0 = null, dx = 0;
+
+card.addEventListener('pointerdown', e => {
+  if (locked) return;
+  x0 = e.clientX; dx = 0;
+  card.setPointerCapture(e.pointerId);
+  card.style.transition = 'none';
+});
+card.addEventListener('pointermove', e => {
+  if (x0 === null) return;
+  dx = e.clientX - x0;
+  card.style.transform = `translateX(${dx}px) rotate(${dx/20}deg)`;
+  const ch = S.card[dx < 0 ? 'gauche' : 'droite'], lab = $('#lab');
+  lab.textContent = ch.label;
+  lab.style.opacity = Math.min(1, Math.abs(dx)/80);
+  hints(Math.abs(dx) > 20 ? ch : null);
+});
+const release = () => {
+  if (x0 === null) return;
+  x0 = null;
+  if (Math.abs(dx) > 90) choose(dx < 0 ? 'gauche' : 'droite');
+  else {
+    card.style.transition = 'transform .2s';
+    card.style.transform = '';
+    clearHints();
+  }
+  dx = 0;
+};
+card.addEventListener('pointerup', release);
+card.addEventListener('pointercancel', release);
+
+function choose(side){
+  if (locked) return;
+  locked = true;
+  beep(side === 'gauche' ? 220 : 280);
+  const dir = side === 'gauche' ? -1 : 1;
+  card.style.transition = 'transform .25s, opacity .25s';
+  card.style.transform = `translateX(${dir*500}px) rotate(${dir*25}deg)`;
+  card.style.opacity = 0;
+  setTimeout(() => { resolve(side); locked = false; }, 250);
+}
+
+$('#btnL').addEventListener('click', () => choose('gauche'));
+$('#btnR').addEventListener('click', () => choose('droite'));
+[['#btnL', 'gauche'], ['#btnR', 'droite']].forEach(([b, side]) => {
+  $(b).addEventListener('mouseenter', () => { if (S && S.card && !locked) hints(S.card[side]); });
+  $(b).addEventListener('mouseleave', clearHints);
+});
+document.addEventListener('keydown', e => {
+  if (!$('#game').classList.contains('on') || locked) return;
+  if (e.key === 'ArrowLeft') choose('gauche');
+  if (e.key === 'ArrowRight') choose('droite');
+});
+
+$('#startBtn').addEventListener('click', () => {
+  S = newState($('#name').value.trim(), $('#gender').value);
+  S.diff = $('#diff').value;
+  const vt = loadVault();
+  (vt.scars || []).forEach(r => { if (S.reg[r]) S.reg[r].loy = Math.max(10, S.reg[r].loy - 20); });
+  if (vt.equipe && RELICS[vt.equipe] && RELICS[vt.equipe].st && vt.reliques.includes(vt.equipe)) {
+    RELICS[vt.equipe].st(S);
+    S.relique = vt.equipe;
+    S.deck.push(...(RELDECK[vt.equipe] || []));
+    G.forEach(g => { S[g] = Math.min(95, S[g]); });
+  }
+  show('game');
+  showCard();
+});
+$('#nextReignBtn').addEventListener('click', nextReign);
+$('#sanctBtn').addEventListener('click', openSanct);
+$('#sanctBack').addEventListener('click', () => show('start'));
+$('#sanctL').addEventListener('click', e => {
+  const id = e.target.dataset && e.target.dataset.eq;
+  if (!id) return;
+  const v = loadVault();
+  v.equipe = v.equipe === id ? null : id;
+  saveVault(v);
+  openSanct();
+});
+$('#pwr').addEventListener('click', () => {
+  if (locked) return;
+  if (S.pouvoir.used) return toast('Pouvoir épuisé : il revient avec le prochain règne.');
+  const p = POWERS.find(x => x.nom === S.pouvoir.nom), why = p.cant && p.cant(S);
+  if (why) return toast(why);
+  p.f(S); S.pouvoir.used = true; beep(660, .2);
+  toast(`✨ ${p.nom} : ${p.d}`);
+  updateGauges();
+});
+$('#mute').addEventListener('click', () => { muted = !muted; $('#mute').textContent = muted ? '🔇' : '🔊'; });
+$('#recBtn').addEventListener('click', () => {
+  const a = S.align;
+  const ci = '<li>👥 Cercle <span style="opacity:.7">(💚 loyal · 💔 rancunier · 👁️ suspect)</span> : ' + Object.keys(PC).filter(k => k !== 'conjoint' || S.conjoint).map(k => PC[k][1] + ' ' + PC[k][0].split(' ').pop() + (S.gen[k] > 1 ? ' ' + ROM[S.gen[k]] : '') + ' ' + (S.dead[k] ? '☠️' : S.comp[k] + (S.comp[k] > 75 ? '💚' : S.comp[k] < 25 ? '💔' : '')) + (S.susp[k] ? '👁️' : '')).join(' · ') + '</li>';
+  const cn = ci + lameLine() + '<li>🔍 Carnet : ' + (clues().map(k => CL[k].g + ' ' + CL[k].t).join(' · ') || 'aucun indice encore') + '</li>';
+  const rg = cn + '<li>🗺️ ' + Object.keys(S.reg).map(r => RMETA[r][1] + ' ' + (S.reg[r].lost ? '⛔' : S.reg[r].loy)).join(' · ') +
+    ' · ' + Object.keys(S.mats).map(k => MATN[k] + ' ×' + S.mats[k]).join(' ') + '</li>';
+  $('#recJ').innerHTML = rg + `<li>⚖️ Magie ${a.magie} · Militaire ${a.militaire} · Doctrine ${a.doctrine} · Nobles ${a.nobles} · Corruption ${a.corruption}</li>` + S.journal.slice(-40).reverse().map(j => `<li>An ${j.an} — ${j.t}</li>`).join('') || '<li>Rien à signaler.</li>';
+  const got = gAch();
+  $('#recA').innerHTML = ACH.map(a => got.includes(a[0]) ? `<li>🏆 ${a[1]} — ${a[2]}</li>` : `<li style="opacity:.55">🔒 <b>???</b> — <i>Succès secret</i></li>`).join('');
+  show('recap');
+});
+$('#recBack').addEventListener('click', () => show('game'));
+if (loadSave()) $('#contBtn').style.display = '';
+$('#contBtn').addEventListener('click', () => {
+  S = loadSave();
+  if (!S.pouvoir) S.pouvoir = {nom: rnd(POWERS).nom, used:false};
+  S.journal = S.journal || []; S.succes = S.succes || []; S.chronique = S.chronique || []; S.enfant = S.enfant || null; S.statuts = S.statuts || []; S.pertes = S.pertes || [];
+  S.reg = S.reg || newReg(); S.comp = S.comp || {veyron:50, kaldrek:50, conjoint:50, enfant:50, maldrek:50, valmire:50}; S.deck = S.deck || []; S.bans = S.bans || []; S.deckDone = S.deckDone || [];
+  S.mats = S.mats || {herbe:0, ecaille:0, fragment:0, cristal:0}; S.perm = S.perm || {armee:0, citoyens:0, magie:0, argent:0}; S.crafted = S.crafted || []; S.front = S.front || 0; S.poss = S.poss || {}; S.possSeen = S.possSeen || {}; S.susp = S.susp || {}; S.tell = S.tell || {}; S.dead = S.dead || {}; S.gen = S.gen || {}; S.supreme = S.supreme || 0;
+  ['maldrek','valmire'].forEach(k => { if (S.comp[k] === undefined) S.comp[k] = 50; }); S.align = S.align || {magie:0, militaire:0, doctrine:0, nobles:0, corruption:0};
+  show('game');
+  showCard();
+});
+$('#replayBtn').addEventListener('click', () => show('start'));
+</script>
+</body>
+</html>
